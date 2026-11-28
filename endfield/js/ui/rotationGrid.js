@@ -55,6 +55,9 @@ function clearOtherExclusiveInflictions(activeKey, stackState, metaState) {
 function addDebuffToRotationState(effect, stackState, metaState) {
     const key = getRotationDebuffKey(effect);
     if (!key) return;
+    if (typeof recordStageMechanicInflictionApplication === "function") {
+        recordStageMechanicInflictionApplication(stackState, effect);
+    }
     const registryEntry = DEBUFF_REGISTRY?.[key];
     const inflictionMechanic = typeof getInflictionMechanic === "function"
         ? getInflictionMechanic(key)
@@ -341,6 +344,7 @@ function consumeAllDebuffStacks(effectName, stackState, metaState) {
 }
 
 function resolveSlotModeSkillData(skillData, debuffStackState, comboResourceState = {}, battlefieldResourceState = {}, triggerEffectMap = {}) {
+    if (typeof initializeStageMechanicState === "function") initializeStageMechanicState(debuffStackState);
     let resolvedSkillData = skillData;
     if (typeof resolveSiTeamSkill === "function") {
         resolvedSkillData = resolveSiTeamSkill(resolvedSkillData,
@@ -524,7 +528,8 @@ function consumeSteelOathForSkill(skillData, stackState, metaState, appliedDebuf
     return consumed;
 }
 
-function applySkillDebuffsAndGetActiveState(skillData, activeBuffMetaState, activeBuffStackState, debuffStackState, debuffMetaState, buffStackState, buffMetaState, triggerEffectMap = {}, contextDebuffs = null) {
+function applySkillDebuffsAndGetActiveState(skillData, activeBuffMetaState, activeBuffStackState, debuffStackState, debuffMetaState, buffStackState, buffMetaState, triggerEffectMap = {}, contextDebuffs = null, stageMechanicTime = null) {
+    if (typeof initializeStageMechanicState === "function") initializeStageMechanicState(debuffStackState, debuffMetaState);
     // Conditions refer to the target before this action consumes or adds effects.
     const debuffStackStateBeforeSkill = contextDebuffs?.stacks || { ...debuffStackState };
     const debuffMetaStateBeforeSkill = contextDebuffs?.meta || { ...debuffMetaState };
@@ -554,7 +559,15 @@ function applySkillDebuffsAndGetActiveState(skillData, activeBuffMetaState, acti
     );
     applyConsumeInflictionToBuff(skillData, debuffStackState, debuffMetaState, buffStackState, buffMetaState);
     applyMatchingInflictionToRotationState(skillData, debuffStackState, debuffMetaState);
+    const beforeReaction = { ...debuffStackState };
     resolveRotationArtsReactionsWithFullConsume(debuffStackState, debuffMetaState);
+    if (typeof resolveStageMechanicAfterSkill === "function") {
+        resolveStageMechanicAfterSkill(skillData, debuffStackStateBeforeSkill, debuffStackState, debuffMetaState, {
+            artsReactionApplied: didStageMechanicArtsReactionResolve(beforeReaction, debuffStackState, skillData),
+            time: Number.isFinite(stageMechanicTime) ? stageMechanicTime
+                : skillData?.debuffs?.find(effect => Number.isFinite(Number(effect?.appliedAt)))?.appliedAt
+        });
+    }
     return getActiveDebuffsFromRotationState(debuffStackState, debuffMetaState);
 }
 
@@ -1617,7 +1630,7 @@ function getSimulationSkillSpRecovery(skillData, event) {
 
         const amount = Number(config.amount ?? config.value ?? config.sp ?? config.gain ?? 0);
         return total + (Number.isFinite(amount) ? amount : 0);
-    }, 0);
+    }, 0) + Math.max(0, Number(event?.stageMechanicState?.spRecovery) || 0);
 }
 
 function createSvgElement(tagName) {
@@ -1790,6 +1803,39 @@ function getSimulationCurrentTriggerEffectMap(currentEffects, persistentEffectMa
     return currentTriggerMap;
 }
 
+function getSimulationStageComboTriggerMaps(currentEffects, persistentEffectMap) {
+    const resolvedEffectMap = { ...persistentEffectMap };
+    const currentTriggerMap = { ...(currentEffects || {}) };
+    Object.entries(currentEffects || {}).forEach(([key, amount]) => {
+        if (!Object.prototype.hasOwnProperty.call(resolvedEffectMap, key)) resolvedEffectMap[key] = amount;
+    });
+    const tracked = ["vulnerable", "electric_infliction", "heat_infliction", "cryo_infliction", "nature_infliction"];
+    tracked.forEach(key => {
+        if (Number(persistentEffectMap[key]) > 0) {
+            resolvedEffectMap[key] = persistentEffectMap[key];
+            if (currentTriggerMap[key]) currentTriggerMap[key] = persistentEffectMap[key];
+        } else {
+            delete resolvedEffectMap[key];
+            delete currentTriggerMap[key];
+        }
+    });
+    const stage = typeof getStageMechanicLastResult === "function" ? getStageMechanicLastResult(persistentEffectMap) : null;
+    Object.entries(stage?.returnedEffects || {}).forEach(([key, amount]) => {
+        if (amount > 0) currentTriggerMap[key] = persistentEffectMap[key];
+    });
+    Object.entries(stage?.consumedEffects || {}).forEach(([key, amount]) => {
+        if (amount > 0) {
+            currentTriggerMap[`${key}_consumed`] = amount;
+            resolvedEffectMap[`${key}_consumed`] = amount;
+        }
+    });
+    if (stage?.artsReactionApplied) {
+        currentTriggerMap.arts_reaction = 1;
+        resolvedEffectMap.arts_reaction = 1;
+    }
+    return { resolvedEffectMap, currentTriggerMap };
+}
+
 function getSimulationComboTriggerDefinitions(skillData) {
     if (typeof normalizeComboTriggerDefinitions === "function") {
         return normalizeComboTriggerDefinitions(skillData);
@@ -1905,6 +1951,10 @@ function applySimulationSkillToPersistentComboState(skillData, persistentEffectM
         consumeStackedComboEffectsForSkill(skillData, persistentEffectMap, persistentEffectMap);
     }
 
+    // The stage-aware combo action already resolved normal reactions before
+    // committing its returned stacks. Do not react those stacks a second time.
+    if (typeof getStageMechanicState === "function"
+        && getStageMechanicState(persistentEffectMap)?.settings.id === "heavy-armor-b") return;
     const resolvedMap = resolveSimulationComboEffectMap({ ...persistentEffectMap }, latestEffectNames);
     replaceSimulationEffectMap(persistentEffectMap, resolvedMap);
 }
@@ -4488,6 +4538,9 @@ function collectSimulationFinalStrikeComboSkills(sourceOperatorId, finalStrikeTi
     const cooldownState = {};
     const persistentEffectMap = typeof createInitialComboResourceState === "function"
         ? createInitialComboResourceState() : {};
+    const stageState = typeof initializeStageMechanicState === "function"
+        ? initializeStageMechanicState(persistentEffectMap) : null;
+    const hasStageMechanic = stageState?.settings.id === "heavy-armor-b";
     const formActivationEvents = [...manualEvents];
     const formUseCounts = new Map();
     const manualComboTimeKeys = new Set(
@@ -4569,6 +4622,12 @@ function collectSimulationFinalStrikeComboSkills(sourceOperatorId, finalStrikeTi
             consumeStackedComboEffectsForSkill(event.skillData, persistentEffectMap, consumedEffectTriggers);
             addSimulationEffectsToMap(chainEffectMap, consumedEffectTriggers);
         }
+        if (hasStageMechanic && event.skillData) {
+            // Returned stacks are part of this action's outcome and can unlock
+            // a Combo immediately, before the next chronological event.
+            applySimulationSkillToPersistentComboState(event.skillData, persistentEffectMap,
+                Object.keys(currentEffects || {}), { skipStackConsumption: true });
+        }
         const triggeredComboSkills = [];
         const comboQueue = [];
         let chainCount = 0;
@@ -4649,8 +4708,10 @@ function collectSimulationFinalStrikeComboSkills(sourceOperatorId, finalStrikeTi
             });
         };
 
-        const resolvedEffectMap = getSimulationTriggerEffectMap(chainEffectMap, persistentEffectMap);
-        const currentTriggerMap = getSimulationCurrentTriggerEffectMap(chainEffectMap, persistentEffectMap);
+        const { resolvedEffectMap, currentTriggerMap } = hasStageMechanic
+            ? getSimulationStageComboTriggerMaps(chainEffectMap, persistentEffectMap)
+            : { resolvedEffectMap: getSimulationTriggerEffectMap(chainEffectMap, persistentEffectMap),
+                currentTriggerMap: getSimulationCurrentTriggerEffectMap(chainEffectMap, persistentEffectMap) };
         triggerComboSkills(
             getSimulationComboSkillsFromEffects(resolvedEffectMap, currentTriggerMap, event.sourceOperatorId),
             event.sourceOperatorId,
@@ -4674,8 +4735,15 @@ function collectSimulationFinalStrikeComboSkills(sourceOperatorId, finalStrikeTi
             if (typeof removeConsumedDebuffsFromEffectMap === "function") {
                 removeConsumedDebuffsFromEffectMap(chainComboSkill, chainEffectMap);
             }
-            const resolvedChainEffectMap = getSimulationTriggerEffectMap(chainEffectMap, persistentEffectMap);
-            const currentChainTriggerMap = getSimulationCurrentTriggerEffectMap(chainEffectMap, persistentEffectMap);
+            if (hasStageMechanic) {
+                applySimulationSkillToPersistentComboState(chainComboSkill, persistentEffectMap, Object.keys(comboEffects || {}));
+            }
+            const stageTriggerMaps = hasStageMechanic
+                ? getSimulationStageComboTriggerMaps(chainEffectMap, persistentEffectMap) : null;
+            const resolvedChainEffectMap = stageTriggerMaps?.resolvedEffectMap
+                || getSimulationTriggerEffectMap(chainEffectMap, persistentEffectMap);
+            const currentChainTriggerMap = stageTriggerMaps?.currentTriggerMap
+                || getSimulationCurrentTriggerEffectMap(chainEffectMap, persistentEffectMap);
             triggerComboSkills(
                 getSimulationComboSkillsFromEffects(resolvedChainEffectMap, currentChainTriggerMap, sourceOperatorId),
                 sourceOperatorId,
@@ -4694,7 +4762,7 @@ function collectSimulationFinalStrikeComboSkills(sourceOperatorId, finalStrikeTi
             console.warn("Simulation combo chain stopped: maximum chain length reached.");
         }
 
-        if (event.skillData) {
+        if (event.skillData && !hasStageMechanic) {
             applySimulationSkillToPersistentComboState(
                 event.skillData,
                 persistentEffectMap,
@@ -4715,6 +4783,7 @@ function collectSimulationFinalStrikeComboSkills(sourceOperatorId, finalStrikeTi
         }
 
         triggeredComboSkills.forEach(comboSkill => {
+            if (hasStageMechanic) return;
             const comboEffects = collectSimulationChainEffectsFromSkill(comboSkill, persistentEffectMap);
             applySimulationSkillToPersistentComboState(comboSkill, persistentEffectMap, Object.keys(comboEffects || {}));
         });
@@ -5006,6 +5075,9 @@ function enrichSimulationSkillEventsWithEffects(events) {
 
     const rotationDebuffStackState = {};
     const rotationDebuffMetaState = {};
+    if (typeof initializeStageMechanicState === "function") {
+        initializeStageMechanicState(rotationDebuffStackState, rotationDebuffMetaState);
+    }
     const rotationBuffStackState = {};
     const rotationBuffMetaState = {};
     const battlefieldResourceState = {};
@@ -5192,7 +5264,8 @@ function enrichSimulationSkillEventsWithEffects(events) {
                 rotationBuffStackState,
                 rotationBuffMetaState,
                 event.triggerEffectMap || {},
-                contextDebuffs
+                contextDebuffs,
+                event.time
             );
             const enrichedEvent = {
                 ...event,
@@ -5201,6 +5274,8 @@ function enrichSimulationSkillEventsWithEffects(events) {
                 activeDebuffsBefore: activeDebuffsBeforeSkill,
                 activeBuffs: getActiveBuffsFromRotationState(rotationBuffStackState, rotationBuffMetaState),
                 activeDebuffs,
+                stageMechanicState: typeof getStageMechanicLastResult === "function"
+                    ? getStageMechanicLastResult(rotationDebuffStackState) : null,
                 battlefieldResourceState: skillDataWithTimedEffects.battlefieldResourceState || null
             };
             enrichedEvents.push(enrichedEvent);
@@ -7076,6 +7151,9 @@ function renderRotation() {
 
     const rotationDebuffStackState = {};
     const rotationDebuffMetaState = {};
+    if (typeof initializeStageMechanicState === "function") {
+        initializeStageMechanicState(rotationDebuffStackState, rotationDebuffMetaState);
+    }
     const rotationBuffStackState = {};
     const rotationBuffMetaState = {};
     const timelineBasicAttackData = getTimelineBasicAttackData();
@@ -7134,6 +7212,15 @@ function renderRotation() {
                 inner.appendChild(glyphBadge);
                 skillDiv.appendChild(inner);
                 const activeDebuffs = applySkillDebuffsAndGetActiveState(skillData, activeBuffsBeforeSkill, activeBuffStacksBeforeSkill, rotationDebuffStackState, rotationDebuffMetaState, rotationBuffStackState, rotationBuffMetaState, slotConsumedEffectMap, contextDebuffs);
+                const stageMechanicState = typeof getStageMechanicLastResult === "function"
+                    ? getStageMechanicLastResult(rotationDebuffStackState) : null;
+                if (stageMechanicState?.spRecovery > 0) {
+                    const recoveryBadge = document.createElement("span");
+                    recoveryBadge.className = "rotation-stage-sp-recovery";
+                    recoveryBadge.textContent = `+${stageMechanicState.spRecovery} SP`;
+                    recoveryBadge.title = "Heavy Armor B: 10 SP per consumed or absorbed stack";
+                    skillDiv.appendChild(recoveryBadge);
+                }
                 if (Number(skillData.id) === 2203) slotConsumedEffectMap = {};
                 const activeBuffsAfterEffects = getActiveBuffsFromRotationState(rotationBuffStackState, rotationBuffMetaState);
                 const buffTray = createEffectTray(activeBuffsAfterEffects, "buff");

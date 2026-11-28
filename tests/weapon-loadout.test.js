@@ -266,8 +266,8 @@ test("weapon Potential and Essence allocations are shared only in Simulation Mod
   assert.doesNotMatch(simulationCode, /^AERT\d+:/);
   const displayCode = context.getDisplayBuildShareCode(simulationCode);
   assert.doesNotMatch(displayCode, /^AERT\d+:/);
-  assert.equal(context.decodeShareBytes(displayCode)[0], 13);
-  assert.equal(context.parseBuildShareCode(displayCode).v, 13);
+  assert.equal(context.decodeShareBytes(displayCode)[0], 14);
+  assert.equal(context.parseBuildShareCode(displayCode).v, 14);
 
   const v9Bytes = context.createCompactShareBytesV9();
   // Verify V10 backwards compatibility
@@ -279,7 +279,7 @@ test("weapon Potential and Essence allocations are shared only in Simulation Mod
   assert.doesNotMatch(shareLink, /AERT\d+/);
   assert.equal(shareRpcCalls[0].name, "create_rotation_share");
   assert.equal(shareRpcCalls[0].params.p_share_type, "simulation");
-  assert.equal(shareRpcCalls[0].params.p_format_version, 13);
+  assert.equal(shareRpcCalls[0].params.p_format_version, 14);
   assert.deepEqual(Array.from(shareRpcCalls[0].params.p_operator_ids), [8]);
   assert.equal(shareRpcCalls[0].params.p_title, "Boss opener");
   assert.equal(shareRpcCalls[0].params.p_description, "Perfect timing");

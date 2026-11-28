@@ -319,9 +319,23 @@ window.applySkillDebuffsAndGetActiveState = function patchedApplySkillDebuffsAnd
     debuffStackState,
     debuffMetaState,
     buffStackState,
-    buffMetaState
+    buffMetaState,
+    triggerEffectMap = {},
+    contextDebuffs = null,
+    stageMechanicTime = null
 ) {
-    if (Array.isArray(skillData?.consumeDebuffs)) {
+    const hasStageMechanic = typeof getActiveStageMechanicSettings === "function"
+        && getActiveStageMechanicSettings().id === "heavy-armor-b";
+    if (hasStageMechanic && !contextDebuffs) {
+        if (typeof initializeStageMechanicState === "function") initializeStageMechanicState(debuffStackState, debuffMetaState);
+        contextDebuffs = { stacks: { ...debuffStackState }, meta: { ...debuffMetaState } };
+        if (typeof consumeSlotModeSkillDebuffs === "function") {
+            consumeSlotModeSkillDebuffs(skillData, debuffStackState, debuffMetaState);
+        }
+    }
+    // Modern Slot/Simulation callers already consumed from their before-action
+    // snapshot. The legacy late-consume path must not eat returned boss stacks.
+    if (!hasStageMechanic && Array.isArray(skillData?.consumeDebuffs)) {
         skillData.consumeDebuffs.forEach(consumeDebuff => {
             const effectName = getConsumedRotationDebuffEffectName(consumeDebuff);
             const requiredStacks = getRequiredConsumedRotationDebuffStacks(
@@ -340,10 +354,13 @@ window.applySkillDebuffsAndGetActiveState = function patchedApplySkillDebuffsAnd
         debuffStackState,
         debuffMetaState,
         buffStackState,
-        buffMetaState
+        buffMetaState,
+        triggerEffectMap,
+        contextDebuffs,
+        stageMechanicTime
     );
 
-    if (Array.isArray(skillData?.consumeDebuffs)) {
+    if (!hasStageMechanic && Array.isArray(skillData?.consumeDebuffs)) {
         let consumedAfterSkillEffects = false;
         skillData.consumeDebuffs.forEach(consumeDebuff => {
             const effectName = getConsumedRotationDebuffEffectName(consumeDebuff);

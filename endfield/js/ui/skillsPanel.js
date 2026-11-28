@@ -197,6 +197,7 @@ function getNextQingboMoveInSequence(op, currentSkill) {
 function resolveQingboRotationMoveState(normalizeEntries = false) {
     const nextMoveByOperatorId = {};
     const persistentEffectMap = {};
+    if (typeof initializeStageMechanicState === "function") initializeStageMechanicState(persistentEffectMap);
     let changed = false;
     if (!Array.isArray(rotation)) return { nextMoveByOperatorId, changed };
 
