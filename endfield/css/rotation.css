@@ -140,6 +140,10 @@
     margin: 0 0 8px;
 }
 
+.rotation-mode-switch[hidden] {
+    display: none;
+}
+
 .rotation-action-controls {
     display: flex;
     flex-wrap: wrap;
@@ -166,10 +170,6 @@
 #rotationBuilderPanel > .rotation-footer {
     position: relative;
     z-index: 70;
-}
-
-#rotationBuilderPanel > .rotation-actions:has(.rotation-mode-switch[hidden]):has(#simulationDataStatus[hidden]) {
-    display: none;
 }
 
 .rotation-actions-host {
