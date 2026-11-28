@@ -429,6 +429,9 @@ function hasRequiredComboBuff(rule, effectMap) {
 
 function addEffectDefinitionToMap(effect, effectMap) {
     if (!effect?.appliesEffect) return;
+    if (typeof recordStageMechanicInflictionApplication === "function") {
+        recordStageMechanicInflictionApplication(effectMap, effect);
+    }
 
     const amount = effect.stackable ? (effect.stacksApplied || 1) : 1;
 
@@ -543,6 +546,8 @@ function applySkillEffectsToComboMap(
     contextEffectMap = effectMap,
     skipResourceUpdates = false
 ) {
+    const stageBefore = effectMap === contextEffectMap && typeof beginStageMechanicAction === "function"
+        ? beginStageMechanicAction(effectMap) : null;
     if (typeof resolveSiTeamSkill === "function") {
         skillData = resolveSiTeamSkill(skillData,
             typeof selectedTeam !== "undefined" ? selectedTeam : [],
@@ -620,10 +625,22 @@ function applySkillEffectsToComboMap(
         consumeConditionalComboBuffs(skillData, effectMap, conditionContext);
         if (!skipResourceUpdates) applyComboResourceUpdates(skillData, effectMap);
     }
+    const stageState = typeof getStageMechanicState === "function" ? getStageMechanicState(effectMap) : null;
+    if (stageBefore && stageState?.settings.id === "heavy-armor-b") {
+        const beforeReaction = { ...effectMap };
+        const resolvedMap = typeof resolveArtsReactions === "function"
+            ? resolveArtsReactions(effectMap, stageState.lastAppliedInflictions) : { ...effectMap };
+        Object.keys(effectMap).forEach(key => delete effectMap[key]);
+        Object.assign(effectMap, resolvedMap);
+        resolveStageMechanicAfterSkill(skillData, stageBefore, effectMap, {}, {
+            artsReactionApplied: didStageMechanicArtsReactionResolve(beforeReaction, resolvedMap, skillData)
+        });
+    }
 }
 
 function collectPersistentEffectsFromRotationUpToIndex(endIndex) {
     const effectMap = createInitialComboResourceState();
+    if (typeof initializeStageMechanicState === "function") initializeStageMechanicState(effectMap);
 
     for (let i = 0; i <= endIndex; i++) {
         const entry = rotation[i];
@@ -661,6 +678,7 @@ function collectEffectsFromSkill(skillData, contextEffectMap = {}) {
 
 function collectEffectsFromRotationUpToIndex(endIndex) {
     const effectMap = createInitialComboResourceState();
+    if (typeof initializeStageMechanicState === "function") initializeStageMechanicState(effectMap);
     
     for (let i = 0; i <= endIndex; i++) {
         const entry = rotation[i];
@@ -805,6 +823,10 @@ function insertComboChain(startSkillId, startIndex) {
         
         currentSkillData = resolveComboResourceSkill(currentSkillData, effectMapBeforeSkill);
         const currentEffects = collectEffectsFromSkill(currentSkillData, effectMapBeforeSkill);
+        if (typeof beginStageMechanicAction === "function") beginStageMechanicAction(persistentEffectMap);
+        if (typeof recordStageMechanicInflictionApplication === "function") {
+            Object.keys(currentEffects).forEach(key => recordStageMechanicInflictionApplication(persistentEffectMap, key));
+        }
         applyComboResourceUpdates(currentSkillData, persistentEffectMap);
         consumeConditionalComboBuffs(currentSkillData, persistentEffectMap, effectMapBeforeSkill);
         consumeConditionalComboBuffs(currentSkillData, chainEffectMap, effectMapBeforeSkill);
@@ -836,6 +858,32 @@ Object.entries(chainEffectMap).forEach(([effectName, amount]) => {
             typeof resolveArtsReactions === "function"
                 ? resolveArtsReactions(effectMapAfterConsume, Object.keys(currentEffects))
                 : effectMapAfterConsume;
+
+        const stageState = typeof getStageMechanicState === "function" ? getStageMechanicState(persistentEffectMap) : null;
+        if (stageState?.settings.id === "heavy-armor-b") {
+            const stageResult = resolveStageMechanicAfterSkill(currentSkillData, effectMapBeforeSkill, resolvedEffectMap, {}, {
+                state: stageState,
+                artsReactionApplied: didStageMechanicArtsReactionResolve(effectMapAfterConsume, resolvedEffectMap, currentSkillData)
+            });
+            Object.entries(stageResult.returnedEffects).forEach(([key, amount]) => {
+                if (amount > 0) currentEffects[key] = resolvedEffectMap[key];
+            });
+            Object.entries(stageResult.consumedEffects).forEach(([key, amount]) => {
+                currentEffects[`${key}_consumed`] = amount;
+                resolvedEffectMap[`${key}_consumed`] = amount;
+            });
+            if (stageResult.artsReactionApplied) {
+                currentEffects.arts_reaction = 1;
+                resolvedEffectMap.arts_reaction = 1;
+            }
+            // The two combo maps are merged for evaluation. Keep returned enemy
+            // stacks in just one map so the next action cannot double them.
+            ["vulnerable", "electric_infliction", "heat_infliction", "cryo_infliction", "nature_infliction"].forEach(key => {
+                delete persistentEffectMap[key];
+                delete chainEffectMap[key];
+                if (Number(resolvedEffectMap[key]) > 0) persistentEffectMap[key] = resolvedEffectMap[key];
+            });
+        }
 
         const comboSkills = getComboSkillsFromEffects(resolvedEffectMap, sourceOperator.id, currentEffects);
 

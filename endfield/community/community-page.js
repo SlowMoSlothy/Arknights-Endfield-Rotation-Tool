@@ -211,7 +211,7 @@ function readSignedVarInt(cursor) {
 function parsePreviewActions(payload) {
   const cursor = { bytes: decodeShareBytes(payload), index: 0 };
   const version = readVarInt(cursor);
-  if (version < 4 || version > 13) throw new Error("Unsupported share preview version.");
+  if (version < 4 || version > 14) throw new Error("Unsupported share preview version.");
   for (let index = 0; index < 4; index += 1) readVarInt(cursor);
 
   const rotationLength = readVarInt(cursor);
@@ -666,3 +666,4 @@ function init() {
 }
 
 init();
+

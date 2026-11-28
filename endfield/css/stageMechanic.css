@@ -1,0 +1,120 @@
+.stage-mechanic-panel {
+    min-width: 190px;
+    max-width: 100%;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.035);
+    color: #eceeed;
+}
+
+.stage-mechanic-panel[open] {
+    flex-basis: 100%;
+}
+
+.stage-mechanic-panel > summary {
+    padding: 10px 12px;
+    cursor: pointer;
+    font-size: 12px;
+}
+
+.stage-mechanic-panel > summary strong {
+    margin-left: 6px;
+    color: #ffac67;
+}
+
+.stage-mechanic-panel[open] > summary {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.stage-mechanic-form {
+    display: grid;
+    gap: 12px;
+    padding: 12px;
+}
+
+.stage-mechanic-form label {
+    display: grid;
+    gap: 5px;
+    color: #d6dada;
+    font-size: 12px;
+}
+
+.stage-mechanic-form select,
+.stage-mechanic-form input {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    min-height: 36px;
+    padding: 7px 9px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 7px;
+    background: #252a2d;
+    color: #fff;
+    font: inherit;
+}
+
+.stage-mechanic-fields {
+    display: grid;
+    min-width: 0;
+    grid-template-columns: repeat(4, minmax(130px, 1fr));
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.stage-mechanic-fields[hidden] {
+    display: none;
+}
+
+.stage-mechanic-description {
+    grid-column: 1 / -1;
+    margin: 0;
+    color: #b6bebf;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.stage-mechanic-apply {
+    justify-self: start;
+    min-height: 36px;
+    padding: 8px 15px;
+    border: 1px solid rgba(255, 160, 85, 0.6);
+    border-radius: 7px;
+    background: rgba(255, 145, 60, 0.13);
+    color: #ffc192;
+    cursor: pointer;
+    font: inherit;
+}
+
+.rotation-stage-sp-recovery {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin: 4px auto 0;
+    padding: 2px 5px;
+    border: 1px solid rgba(116, 222, 167, 0.35);
+    border-radius: 4px;
+    background: rgba(52, 127, 87, 0.16);
+    color: #a2ebbd;
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1.2;
+    white-space: nowrap;
+}
+
+.stage-mechanic-panel summary:focus-visible,
+.stage-mechanic-form :is(select, input, button):focus-visible {
+    outline: 2px solid #ffab66;
+    outline-offset: 3px;
+}
+
+@media (max-width: 720px) {
+    .stage-mechanic-panel {
+        flex-basis: 100%;
+    }
+
+    .stage-mechanic-fields {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}

@@ -54,6 +54,7 @@
 
 <body class="app-loading rotation-builder">
   <link rel="stylesheet" href="css/settings.css?v=10">
+  <link rel="stylesheet" href="css/stageMechanic.css?v=1">
   <div id="globalTooltip" class="global-tooltip"></div>
 
   <header class="top">
@@ -337,6 +338,43 @@
                   </span>
                   <span class="enemy-profile-picker-arrow" aria-hidden="true">›</span>
                 </button>
+                <details id="stageMechanicPanel" class="stage-mechanic-panel">
+                  <summary>Stage mechanic <strong id="stageMechanicSummary">None</strong></summary>
+                  <form id="stageMechanicForm" class="stage-mechanic-form">
+                    <label for="stageMechanicSelect">Mechanic
+                      <select id="stageMechanicSelect">
+                        <option value="none">None</option>
+                        <option value="heavy-armor-b">Siege File: Heavy Armor B</option>
+                      </select>
+                    </label>
+                    <fieldset id="stageMechanicSetupFields" class="stage-mechanic-fields" hidden disabled>
+                      <label for="stageMechanicPreset">Starting setup
+                        <select id="stageMechanicPreset">
+                          <option value="fresh">Fresh battle</option>
+                          <option value="stagger">Stagger setup · 4 Vul + 4 Electric</option>
+                          <option value="custom">Custom</option>
+                        </select>
+                      </label>
+                      <label for="stageMechanicFirstElement">First Arts element
+                        <select id="stageMechanicFirstElement">
+                          <option value="auto">Automatic · first applied</option>
+                          <option value="heat">Heat</option>
+                          <option value="cryo">Cryo</option>
+                          <option value="electric">Electric</option>
+                          <option value="nature">Nature</option>
+                        </select>
+                      </label>
+                      <label for="stageMechanicVulnerability">Starting Vulnerability
+                        <input id="stageMechanicVulnerability" type="number" min="0" max="4" step="1" value="0">
+                      </label>
+                      <label for="stageMechanicArtsStacks">Starting Arts stacks
+                        <input id="stageMechanicArtsStacks" type="number" min="0" max="4" step="1" value="0">
+                      </label>
+                      <p class="stage-mechanic-description">Each consumed or absorbed Arts stack returns 1 Vulnerability and 10 SP. Each consumed or absorbed Vulnerability returns 1 stack of the first Arts element and 10 SP.</p>
+                    </fieldset>
+                    <button class="stage-mechanic-apply" type="submit">Apply mechanic</button>
+                  </form>
+                </details>
                 <div class="damage-mode-switch" role="group" aria-label="Damage result">
                   <span class="damage-mode-switch-label">DMG</span>
                   <button type="button" data-setting="simulationDamageMode" data-value="normal"
@@ -1087,7 +1125,7 @@
   </section>
   <footer class="site-footer">
     <span>&copy; 2026 RotationForge</span>
-    <span>App Version 2.15.14</span>
+    <span>App Version 2.15.15</span>
     <span>Fan-made tool, not affiliated with Gryphline or Hypergryph.</span>
   </footer>
 
@@ -1119,23 +1157,25 @@
     <script src="js/ui/damageInputs.js?v=3"></script>
     <script src="js/logic/damageBreakdown.js?v=14"></script>
     <script src="js/ui/rotationShareEngagement.js?v=1"></script>
-    <script src="js/logic/shareCode.js?v=17"></script>
+    <script src="js/logic/shareCode.js?v=18"></script>
   <script src="js/logic/export.js?v=20261125-face-crops"></script>
   <script src="js/logic/snakeLayout.js"></script>
   <script src="js/logic/reactionEngine.js"></script>
   <script src="js/logic/inflictionEngine.js?v=20261125"></script>
-  <script src="js/logic/comboEngine.js?v=20261128-conditions"></script>
+  <script src="js/logic/comboEngine.js?v=20261128-heavy-armor"></script>
+  <script src="js/logic/stageMechanicEngine.js?v=1"></script>
   <script src="js/logic/operatorPassiveEngine.js?v=2"></script>
   <script src="js/logic/followUpEngine.js?v=1"></script>
   <script src="js/logic/dragDrop.js?v=6"></script>
-  <script src="js/logic/uiSettings.js?v=8"></script>
+  <script src="js/logic/uiSettings.js?v=9"></script>
+  <script src="js/ui/stageMechanicControls.js?v=1"></script>
   <script src="js/logic/tapInput.js?v=6"></script>
   <script src="js/ui/enemyPanel.js?v=8"></script>
   <script src="js/ui/teamPreview.js"></script>
   <script src="js/ui/skillIconRenderer.js?v=2"></script>
-  <script src="js/ui/skillsPanel.js?v=20261125-face-crops"></script>
+  <script src="js/ui/skillsPanel.js?v=20261128-heavy-armor"></script>
   <script src="js/ui/operatorBuffs.js?v=2"></script>
-    <script src="js/ui/rotationGrid.js?v=20261128-conditions"></script>
+    <script src="js/ui/rotationGrid.js?v=20261128-heavy-armor"></script>
     <script src="js/ui/weaponAtkChart.js?v=26"></script>
     <script src="js/logic/weaponPassiveIntegration.js?v=10"></script>
   <script src="js/ui/teamSelection.js?v=20261125-element-frames"></script>
@@ -1150,7 +1190,7 @@
   <script src="js/ui/onboarding.js?v=7"></script>
   <script src="js/logic/builderStartup.js?v=1"></script>
   <script src="js/ui/rotationActions.js?v=2"></script>
-  <script src="js/main.js?v=12"></script>
+  <script src="js/main.js?v=13"></script>
 </body>
 
 </html>

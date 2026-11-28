@@ -10,7 +10,8 @@ const BUILD_SHARE_CODE_PREFIX_V9 = "AERT9:";
 const BUILD_SHARE_CODE_PREFIX_V10 = "AERT10:";
 const BUILD_SHARE_CODE_PREFIX_V11 = "AERT11:";
 const BUILD_SHARE_CODE_PREFIX_V12 = "AERT12:";
-const BUILD_SHARE_CODE_PREFIX = "AERT13:";
+const BUILD_SHARE_CODE_PREFIX_V13 = "AERT13:";
+const BUILD_SHARE_CODE_PREFIX = "AERT14:";
 const BUILD_SHARE_HASH_KEY = "setup";
 const BUILD_SHORT_SHARE_HASH_KEY = "share";
 const BUILD_SHORT_SHARE_CODE_PATTERN = /^[A-Z0-9]{6}$/i;
@@ -30,11 +31,13 @@ const BUILD_SHARE_UI_FLAG_MASK_V10 = BUILD_SHARE_UI_FLAG_MASK
 const BUILD_SHARE_MAX_ROTATION_ENTRIES = 240;
 const BUILD_SHARE_MAX_WEAPON_LOADOUTS = 4;
 const BUILD_SHARE_MAX_WEAPON_KEY_LENGTH = 120;
-const BUILD_PERSISTENCE_PAYLOAD_VERSION = 13;
+const BUILD_PERSISTENCE_PAYLOAD_VERSION = 14;
+const BUILD_SHARE_STAGE_ELEMENTS = [null, "heat", "cryo", "electric", "nature"];
 
 function hasKnownBuildShareCodePrefix(value) {
     return [
         BUILD_SHARE_CODE_PREFIX,
+        BUILD_SHARE_CODE_PREFIX_V13,
         BUILD_SHARE_CODE_PREFIX_V12,
         BUILD_SHARE_CODE_PREFIX_V11,
         BUILD_SHARE_CODE_PREFIX_V10,
@@ -451,6 +454,23 @@ function createBuildPersistencePayloadFromShareCode(shareCode, options = {}) {
     };
 }
 
+function normalizeBuildShareStageMechanic(value) {
+    if (typeof normalizeStageMechanicSettings === "function") return normalizeStageMechanicSettings(value);
+    // Discover also reads share payloads without loading the combat engine.
+    const settings = value && typeof value === "object" ? value : {};
+    if (settings.id !== "heavy-armor-b") {
+        return { id: "none", initialVulnerability: 0, initialArtsStacks: 0, firstElement: null };
+    }
+    const clamp = value => Number.isFinite(Number(value)) ? Math.max(0, Math.min(4, Math.floor(Number(value)))) : 0;
+    const firstElement = BUILD_SHARE_STAGE_ELEMENTS.includes(settings.firstElement) ? settings.firstElement : null;
+    return {
+        id: "heavy-armor-b",
+        initialVulnerability: clamp(settings.initialVulnerability),
+        initialArtsStacks: firstElement ? clamp(settings.initialArtsStacks) : 0,
+        firstElement
+    };
+}
+
 function getShareableUiSettings(shareableRotation = getShareableRotation()) {
     const hasSimulationTiming = rotationHasShareTimes(shareableRotation);
     const timelineMode = hasSimulationTiming || (typeof uiSettings !== "undefined" && uiSettings?.timelineMode === "simulation")
@@ -469,6 +489,7 @@ function getShareableUiSettings(shareableRotation = getShareableRotation()) {
 
     const settings = {
         timelineMode,
+        stageMechanic: normalizeBuildShareStageMechanic(typeof uiSettings !== "undefined" ? uiSettings.stageMechanic : null),
         simulationDamageMode: ["normal", "expected", "critical"].includes(uiSettings?.simulationDamageMode)
             ? uiSettings.simulationDamageMode
             : "expected",
@@ -778,10 +799,23 @@ function createCompactShareBytesV13() {
     return createCompactShareBytesWithOptionalLoadouts(13);
 }
 
+function createCompactShareBytesV14() {
+    const bytes = createCompactShareBytesV13();
+    const mechanic = getShareableUiSettings().stageMechanic;
+    const enabled = mechanic.id === "heavy-armor-b";
+    writeVarInt(bytes, enabled ? 1 : 0);
+    if (enabled) {
+        writeVarInt(bytes, mechanic.initialVulnerability);
+        writeVarInt(bytes, mechanic.initialArtsStacks);
+        writeVarInt(bytes, BUILD_SHARE_STAGE_ELEMENTS.indexOf(mechanic.firstElement));
+    }
+    return bytes;
+}
+
 function createBuildShareCode() {
     const bytes = [];
     writeVarInt(bytes, BUILD_PERSISTENCE_PAYLOAD_VERSION);
-    bytes.push(...createCompactShareBytesV13());
+    bytes.push(...createCompactShareBytesV14());
     return encodeShareBytes(bytes);
 }
 
@@ -1386,7 +1420,11 @@ function parseBuildShareCode(code) {
     const trimmed = extractBuildShareCode(code);
 
     if (trimmed.startsWith(BUILD_SHARE_CODE_PREFIX)) {
-        return parseCompactBuildShareCodeV13(trimmed.slice(BUILD_SHARE_CODE_PREFIX.length));
+        return parseCompactBuildShareCodeV14(trimmed.slice(BUILD_SHARE_CODE_PREFIX.length));
+    }
+
+    if (trimmed.startsWith(BUILD_SHARE_CODE_PREFIX_V13)) {
+        return parseCompactBuildShareCodeV13(trimmed.slice(BUILD_SHARE_CODE_PREFIX_V13.length));
     }
 
     if (trimmed.startsWith(BUILD_SHARE_CODE_PREFIX_V12)) {
@@ -1449,6 +1487,7 @@ function parseVersionedDisplayBuildShareCode(code) {
     const encodedPayload = encodeShareBytes(bytes.slice(cursor.index));
 
     switch (version) {
+        case 14: return parseCompactBuildShareCodeV14(encodedPayload);
         case 13: return parseCompactBuildShareCodeV13(encodedPayload);
         case 12: return parseCompactBuildShareCodeV12(encodedPayload);
         case 11: return parseCompactBuildShareCodeV11(encodedPayload);
@@ -1958,6 +1997,43 @@ function parseCompactBuildShareCodeV12(encoded) {
     };
 }
 
+function readCompactShareStageMechanic(cursor) {
+    const enabled = readVarInt(cursor);
+    if (enabled === 0) return normalizeBuildShareStageMechanic(null);
+    if (enabled !== 1) throw new Error("Unsupported stage mechanic.");
+    const initialVulnerability = readVarInt(cursor);
+    const initialArtsStacks = readVarInt(cursor);
+    const elementIndex = readVarInt(cursor);
+    if (initialVulnerability > 4 || initialArtsStacks > 4
+        || elementIndex >= BUILD_SHARE_STAGE_ELEMENTS.length || (initialArtsStacks > 0 && elementIndex === 0)) {
+        throw new Error("Invalid stage mechanic starting stacks.");
+    }
+    return {
+        id: "heavy-armor-b", initialVulnerability, initialArtsStacks,
+        firstElement: BUILD_SHARE_STAGE_ELEMENTS[elementIndex]
+    };
+}
+
+function parseCompactBuildShareCodeV14(encoded) {
+    const bytes = decodeShareBytes(encoded.replace(/\s/g, ""));
+    const cursor = { bytes, index: 0 };
+    const team = readCompactShareTeam(cursor);
+    const importedRotation = readCompactShareRotationV9(cursor);
+    const importedUltimateStates = readCompactShareUltimateStates(cursor);
+    const uiSettingsPayload = readCompactShareUiSettingsV10(cursor);
+    const hasCustomEnemy = readVarInt(cursor) === 1;
+    const enemyId = hasCustomEnemy ? readPackedShareKey(cursor) : "training_dummy";
+    const importedOperatorLoadouts = readCompactShareOperatorLoadoutsV13(cursor);
+    uiSettingsPayload.stageMechanic = readCompactShareStageMechanic(cursor);
+    assertCompactShareFullyRead(cursor);
+
+    return {
+        v: 14, team, rotation: importedRotation,
+        operatorUltimateStates: importedUltimateStates,
+        operatorLoadouts: importedOperatorLoadouts, enemyId, uiSettings: uiSettingsPayload
+    };
+}
+
 function parseCompactBuildShareCodeV13(encoded) {
     const bytes = decodeShareBytes(encoded.replace(/\s/g, ""));
     const cursor = { bytes, index: 0 };
@@ -2349,6 +2425,10 @@ function applyImportedUiSettings(payload) {
         : {};
     const hasSimulationTiming = rotationHasShareTimes(payload?.rotation);
     let changed = false;
+
+    // Old shares must not inherit the viewer's active boss modifier or starting stacks.
+    uiSettings.stageMechanic = normalizeBuildShareStageMechanic(importedSettings.stageMechanic);
+    changed = true;
 
     if (importedSettings.timelineMode === "slot" || importedSettings.timelineMode === "simulation") {
         uiSettings.timelineMode = importedSettings.timelineMode;

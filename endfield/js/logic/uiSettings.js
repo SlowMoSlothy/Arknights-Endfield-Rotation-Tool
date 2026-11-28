@@ -35,7 +35,8 @@ let uiSettings = {
     simulationTimelineZoom: 1,
     simulationFocusMode: false,
     simulationFocusControlsCollapsed: false,
-    simulationQuickSkillsCollapsed: false
+    simulationQuickSkillsCollapsed: false,
+    stageMechanic: { id: "none", initialVulnerability: 0, initialArtsStacks: 0, firstElement: null }
 };
 
 function loadUiSettings() {
@@ -113,6 +114,9 @@ function applyUiSettings() {
     uiSettings.simulationFocusMode = Boolean(uiSettings.simulationFocusMode);
     uiSettings.simulationFocusControlsCollapsed = Boolean(uiSettings.simulationFocusControlsCollapsed);
     uiSettings.simulationQuickSkillsCollapsed = Boolean(uiSettings.simulationQuickSkillsCollapsed);
+    if (typeof normalizeStageMechanicSettings === "function") {
+        uiSettings.stageMechanic = normalizeStageMechanicSettings(uiSettings.stageMechanic);
+    }
 
     if (typeof applySimulationLayoutPreferences === "function") {
         applySimulationLayoutPreferences();
@@ -234,6 +238,7 @@ function closeSettingsModal() {
 }
 
 function updateSettingsUi() {
+    if (typeof updateStageMechanicUi === "function") updateStageMechanicUi();
     const simulationDataStatus = typeof getSimulationDataLoadStatus === "function" ? getSimulationDataLoadStatus() : "ready";
     const loadingSimulation = simulationDataStatus === "loading";
     const status = document.getElementById("simulationDataStatus");
@@ -291,6 +296,7 @@ function updateSettingsUi() {
 function initUiSettings() {
     loadUiSettings();
     applyUiSettings();
+    if (typeof initStageMechanicControls === "function") initStageMechanicControls();
     if (
         uiSettings.timelineMode === TIMELINE_MODE_OPTIONS.simulation
         && typeof normalizeSimulationBattleSkillSpTimes === "function"
