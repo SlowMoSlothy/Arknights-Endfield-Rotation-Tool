@@ -743,41 +743,40 @@ function createOperatorInfoLoadoutButton(op, slot) {
     const weaponSlot = slot === "weapon";
     const weapon = typeof getEquippedWeapon === "function" ? getEquippedWeapon(op.id) : null;
     const loadout = typeof getOperatorLoadout === "function" ? getOperatorLoadout(op.id) : {};
-    const gear = ["armor", "gloves", "kit1", "kit2"].flatMap(key => {
-        const item = loadout[key];
-        const entry = item && typeof getGearByKey === "function"
-            ? getGearByKey(item.key, key.startsWith("kit") ? "kits" : key) : null;
-        return entry ? [entry] : [];
-    });
-    const label = weaponSlot ? "Weapon" : "Equipment";
+    const gear = !weaponSlot && loadout[slot] && typeof getGearByKey === "function"
+        ? getGearByKey(loadout[slot].key, slot.startsWith("kit") ? "kits" : slot) : null;
+    const label = weaponSlot ? "Weapon" : {armor: "Armor", gloves: "Gloves", kit1: "Kit 1", kit2: "Kit 2"}[slot];
     const value = weaponSlot ? (weapon?.name || "Choose weapon")
-        : (gear.length ? `${gear.length}/4 equipped` : "Choose gear");
-    const description = weaponSlot ? value : (gear.map(item => item.name).join(", ") || "No gear equipped");
+        : (gear?.name || "Not equipped");
     const button = document.createElement("button");
     button.type = "button";
-    button.className = "operator-info-loadout-button";
+    button.className = weaponSlot ? "operator-info-loadout-button" : "operator-info-gear-slot";
     button.dataset.loadoutSlot = slot;
-    button.classList.toggle("equipped", weaponSlot ? Boolean(weapon) : gear.length > 0);
-    button.setAttribute("aria-label", `${op.name}: ${label} · ${description}`);
+    button.classList.toggle("equipped", weaponSlot ? Boolean(weapon) : Boolean(gear));
+    button.setAttribute("aria-label", `${op.name}: ${label} · ${value}`);
     button.setAttribute("aria-haspopup", "dialog");
-    button.title = `${label}: ${description}`;
+    button.title = `${label}: ${value}`;
     button.disabled = typeof openOperatorLoadoutModal !== "function";
 
     if (weaponSlot && typeof createLoadoutWeaponIcon === "function") {
         button.appendChild(createLoadoutWeaponIcon("operator-info-loadout-icon", weapon));
     } else if (!weaponSlot && typeof createLoadoutGearIcon === "function") {
-        button.appendChild(createLoadoutGearIcon("operator-info-loadout-icon", gear[0], slot));
+        button.appendChild(createLoadoutGearIcon("operator-info-gear-icon", gear, slot));
     }
     const copy = document.createElement("span");
     copy.className = "operator-info-loadout-copy";
     const heading = document.createElement("span");
-    heading.className = "operator-info-loadout-label";
+    heading.className = weaponSlot ? "operator-info-loadout-label" : "operator-info-gear-label";
     heading.textContent = label;
     const summary = document.createElement("span");
     summary.className = "operator-info-loadout-value";
     summary.textContent = value;
-    copy.append(heading, summary);
-    button.appendChild(copy);
+    if (weaponSlot) {
+        copy.append(heading, summary);
+        button.appendChild(copy);
+    } else {
+        button.appendChild(heading);
+    }
     button.addEventListener("click", event => {
         event.preventDefault();
         event.stopPropagation();
@@ -818,8 +817,13 @@ function createOperatorSideInfo(op, index) {
     portrait.appendChild(image);
     const loadout = document.createElement("div");
     loadout.className = "operator-info-loadout";
-    loadout.append(createOperatorInfoLoadoutButton(op, "weapon"), createOperatorInfoLoadoutButton(op, "armor"));
-    hero.append(traits, portrait, loadout);
+    loadout.appendChild(createOperatorInfoLoadoutButton(op, "weapon"));
+    const gearRow = document.createElement("div");
+    gearRow.className = "operator-info-gear-row";
+    gearRow.setAttribute("role", "group");
+    gearRow.setAttribute("aria-label", `${op.name} equipment`);
+    ["armor", "gloves", "kit1", "kit2"].forEach(slot => gearRow.appendChild(createOperatorInfoLoadoutButton(op, slot)));
+    hero.append(traits, portrait, loadout, gearRow);
     return hero;
 }
 
