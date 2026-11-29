@@ -930,24 +930,17 @@ function createOperatorSideInfo(op, index) {
     return hero;
 }
 
-function createMobileOperatorInfoToggle(op, index, operatorWrapper) {
+function createMobileOperatorInfoToggle(op, operatorWrapper) {
     const button = document.createElement("button");
     button.type = "button";
     button.className = "operator-mobile-info-toggle";
     button.setAttribute("aria-label", `${op.name}: equipment and operator information`);
     button.setAttribute("aria-controls", `operatorSideInfo-${op.id}`);
-    const portrait = createPlannerOperatorPortrait(op, index, "operator-info-mobile-avatar");
     const copy = document.createElement("span");
     copy.className = "operator-mobile-info-copy";
     const name = document.createElement("span");
     name.textContent = op.name;
     copy.appendChild(name);
-    if (index === 0) {
-        const leader = document.createElement("span");
-        leader.className = "operator-info-leader";
-        leader.textContent = "Leader";
-        copy.appendChild(leader);
-    }
     const chevron = document.createElement("span");
     chevron.className = "operator-mobile-info-chevron";
     chevron.setAttribute("aria-hidden", "true");
@@ -963,7 +956,7 @@ function createMobileOperatorInfoToggle(op, index, operatorWrapper) {
         button.title = expanded ? "Hide equipment and operator information" : "Show equipment and operator information";
     };
     update();
-    button.append(portrait, copy, chevron);
+    button.append(copy, chevron);
     button.addEventListener("click", event => {
         event.preventDefault();
         event.stopPropagation();
@@ -1145,7 +1138,7 @@ function renderSkills() {
         opName.className = "operator-skill-name";
         opName.textContent = op.name;
         opRow.appendChild(opName);
-        opRow.appendChild(createMobileOperatorInfoToggle(op, index, operatorWrapper));
+        opRow.appendChild(createMobileOperatorInfoToggle(op, operatorWrapper));
         const skillRow = document.createElement("div");
         skillRow.className = "skill-row operator-owned-skill-row";
         skillRow.setAttribute("aria-label", `${op.name} skills`);

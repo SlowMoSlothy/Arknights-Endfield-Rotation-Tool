@@ -310,7 +310,7 @@
         display: grid;
         grid-template-columns: repeat(4, minmax(0, 1fr));
         gap: 5px;
-        margin-bottom: 8px;
+        margin-bottom: 22px;
     }
     .operator-mobile-tab {
         position: relative;
@@ -332,6 +332,17 @@
         cursor: pointer;
     }
     .operator-mobile-tab[aria-selected="true"] { border-color: #f8f546; background: #2b342c; color: #f4f5f2; }
+    .operator-mobile-tab[aria-selected="true"]::before {
+        content: "";
+        position: absolute;
+        left: -1px;
+        right: -1px;
+        bottom: -14px;
+        height: 14px;
+        background: #f8f546;
+        clip-path: polygon(0 0, 100% 0, 50% 100%);
+        pointer-events: none;
+    }
     .operator-mobile-tab:focus-visible { outline: 2px solid #f8f546; outline-offset: -3px; }
     .operator-mobile-tab[data-leader="true"]::after { content: "★"; position: absolute; top: 2px; right: 4px; color: #f8f546; font-size: 11px; pointer-events: none; }
     #builderScreen #rotationBuilderPanel .operator-info-portrait.operator-tab-avatar { --avatar-radius: 7px; width: 34px; height: 34px; max-width: 34px; }
@@ -359,9 +370,7 @@
         cursor: pointer;
     }
     #builderScreen #rotationBuilderPanel .operator-mobile-info-toggle:focus-visible { outline: 2px solid #f8f546; outline-offset: -2px; border-radius: 6px; }
-    #builderScreen #rotationBuilderPanel .operator-info-portrait.operator-info-mobile-avatar { --avatar-radius: 7px; flex: 0 0 36px; width: 36px; height: 36px; max-width: 36px; }
-    .operator-mobile-info-copy { display: grid; flex: 1; min-width: 0; gap: 2px; font-size: 13px; line-height: 1.2; font-weight: 700; overflow-wrap: anywhere; }
-    .operator-mobile-info-copy .operator-info-leader { font-size: 11px; }
+    .operator-mobile-info-copy { display: grid; flex: 1; min-width: 0; font-size: 14px; line-height: 1.2; font-weight: 700; overflow-wrap: anywhere; }
     .operator-mobile-info-chevron { display: inline-flex; flex: 0 0 52px; align-items: center; justify-content: center; gap: 6px; width: 52px; height: 34px; margin-left: auto; box-sizing: border-box; border: 1px solid #b5b83c; border-radius: 7px; background: #333b23; color: #f8f546; font-size: 11px; font-weight: 700; }
     .operator-mobile-chevron-icon { display: block; width: 8px; height: 8px; margin-top: -4px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); transition: transform .16s ease; }
     .operator-mobile-info-toggle[aria-expanded="true"] .operator-mobile-chevron-icon { margin-top: 4px; transform: rotate(225deg); }
