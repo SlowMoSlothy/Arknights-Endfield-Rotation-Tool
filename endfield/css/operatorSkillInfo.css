@@ -308,6 +308,7 @@
 @media (max-width: 700px) {
     #builderScreen #rotationBuilderPanel .operator-mobile-tabs {
         display: grid;
+        isolation: isolate;
         grid-template-columns: repeat(4, minmax(0, 1fr));
         gap: 5px;
         margin-bottom: 22px;
@@ -337,8 +338,9 @@
         position: absolute;
         left: -1px;
         right: -1px;
-        bottom: -14px;
+        bottom: -9px;
         height: 14px;
+        z-index: -1;
         background: #f8f546;
         clip-path: polygon(0 0, 100% 0, 50% 100%);
         pointer-events: none;
