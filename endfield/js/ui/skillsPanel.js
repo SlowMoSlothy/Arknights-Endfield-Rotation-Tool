@@ -1,5 +1,7 @@
 let activeSkillTooltipElement = null;
 let qingboSkillMoveState = {};
+let argentFlowBattleSkillId = null;
+let argentFlowBattleSkillContextKey = null;
 const expandedOperatorInfoIds = new Set();
 let activeMobileOperatorSlot = null;
 let mobileOperatorTabsInitialized = false;
@@ -140,7 +142,98 @@ function normalizeSiBattleSkillStagesInRotation() {
     return resolveSiRotationBattleSkillState(si, true)?.changed || false;
 }
 
+function getArgentFlowBattleSkillVariants(op) {
+    if (Number(op?.id) !== 34) return [];
+    return [3402, 3405].map(id => (op.skills || []).find(skill => Number(skill.id) === id)).filter(Boolean);
+}
+
+function getArgentFlowBattleSkillFromRotation(op) {
+    const variants = getArgentFlowBattleSkillVariants(op);
+    if (variants.length !== 2) return null;
+    const simulation = typeof isSimulationTimelineMode === "function" && isSimulationTimelineMode();
+    const secondsPerSlot = simulation && typeof getTimelineSecondsPerSlot === "function"
+        ? getTimelineSecondsPerSlot(typeof getTimelineBasicAttackData === "function" ? getTimelineBasicAttackData() : null)
+        : 1;
+    const entries = (typeof rotation !== "undefined" && Array.isArray(rotation) ? rotation : [])
+        .map((entry, index) => ({entry, time: simulation
+            ? (typeof getRotationEntryTime === "function" ? getRotationEntryTime(entry, index, secondsPerSlot)
+                : Number(entry?.time) || 0) : null}))
+        .filter(item => item.entry);
+    const comboEntries = entries.filter(({entry}) => Number(entry.id) === 3403);
+    if (!comboEntries.length) return variants[0];
+    // Slot mode describes order only; do not invent a duration for each slot.
+    if (!simulation) return variants[1];
+    const lastTime = Math.max(0, ...entries.map(item => item.time));
+    const duration = typeof getOperatorFormsForOperator === "function"
+        ? Number(getOperatorFormsForOperator(op.id).find(form => Number(form.activationSkillId) === 3403)?.durationSeconds) || 20
+        : 20;
+    return comboEntries.some(item => lastTime >= item.time && lastTime < item.time + duration)
+        ? variants[1] : variants[0];
+}
+
+function getArgentFlowDisplaySkills(op) {
+    const variants = getArgentFlowBattleSkillVariants(op);
+    if (variants.length !== 2) return null;
+    const contextKey = JSON.stringify([
+        typeof isSimulationTimelineMode === "function" && isSimulationTimelineMode(),
+        (typeof rotation !== "undefined" && Array.isArray(rotation) ? rotation : [])
+            .filter(Boolean).map(entry => [entry.id, entry.time ?? null])
+    ]);
+    if (contextKey !== argentFlowBattleSkillContextKey) {
+        argentFlowBattleSkillId = getArgentFlowBattleSkillFromRotation(op).id;
+        argentFlowBattleSkillContextKey = contextKey;
+        if (typeof selectedSkill !== "undefined" && variants.some(skill => skill.id === selectedSkill?.id)) {
+            selectedSkill = {...selectedSkill, id: argentFlowBattleSkillId};
+        }
+    }
+    const active = variants.find(skill => Number(skill.id) === Number(argentFlowBattleSkillId))
+        || getArgentFlowBattleSkillFromRotation(op);
+    argentFlowBattleSkillId = active.id;
+    let inserted = false;
+    return (op.skills || []).flatMap(skill => {
+        if (!variants.some(variant => variant.id === skill.id)) return [{skill}];
+        if (inserted) return [];
+        inserted = true;
+        return [{skill: active, battleSkillVariants: variants}];
+    });
+}
+
+function cycleArgentFlowBattleSkill(op, currentSkillId) {
+    const variants = getArgentFlowBattleSkillVariants(op);
+    const next = variants.find(skill => skill.id !== currentSkillId);
+    if (variants.length !== 2 || !next) return;
+    argentFlowBattleSkillId = next.id;
+    if (typeof selectedSkill !== "undefined" && variants.some(skill => skill.id === selectedSkill?.id)) {
+        selectedSkill = {...selectedSkill, id: next.id};
+    }
+    renderSkills();
+    if (typeof initSkillDragDrop === "function") initSkillDragDrop();
+    if (typeof updateSelectedUI === "function") updateSelectedUI();
+}
+
+function createBattleSkillVariantSwitch(op, skillData) {
+    const variants = getArgentFlowBattleSkillVariants(op);
+    const next = variants.find(skill => skill.id !== skillData.id);
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "battle-skill-switch-btn";
+    button.textContent = Number(skillData.id) === 3405 ? "2" : "1";
+    button.dataset.buttonTooltip = `Switch Battle Skill to ${next.name}`;
+    button.setAttribute("aria-label", `Switch ${op.name} Battle Skill to ${next.name}`);
+    button.title = "Bolt Rush replaces Darkness Cowed for 20s after Stars Shifted. Simulation resolves the variant at the placed time.";
+    const stopEvent = event => { event.preventDefault(); event.stopPropagation(); };
+    button.addEventListener("pointerdown", stopEvent);
+    button.addEventListener("pointerup", stopEvent);
+    button.addEventListener("click", event => {
+        stopEvent(event);
+        cycleArgentFlowBattleSkill(op, skillData.id);
+    });
+    return button;
+}
+
 function getDisplaySkillsForOperator(op) {
+    const argentFlowSkills = getArgentFlowDisplaySkills(op);
+    if (argentFlowSkills) return argentFlowSkills;
     const siSkills = getSiDisplaySkillsForOperator(op);
     if (siSkills) return siSkills;
     const qingboMoves = getQingboMovesForOperator(op);
@@ -286,6 +379,7 @@ function syncQingboMoveStateFromRotation() {
 
 function refreshSkillsAfterRotationChange() {
     syncQingboMoveStateFromRotation();
+    argentFlowBattleSkillContextKey = null;
     renderSkills();
     if (typeof initSkillDragDrop === "function") initSkillDragDrop();
     if (typeof updateSelectedUI === "function") updateSelectedUI();
@@ -1069,7 +1163,7 @@ function renderSkills() {
         const visibleSkills = getDisplaySkillsForOperator(op)
             .filter(({skill}) => uiSettings?.timelineMode !== "simulation" || !isFinalStrikeSkillForPanel(skill));
         skillRow.style.setProperty("--mobile-skill-count", String(Math.min(6, Math.max(1, visibleSkills.length))));
-        visibleSkills.forEach(({ skill, switchGroup }) => {
+        visibleSkills.forEach(({ skill, switchGroup, battleSkillVariants }) => {
             skill = resolveSkillForAttributeSelection(skill, op);
             const div = document.createElement("div");
             div.className = "skill skill-small";
@@ -1084,6 +1178,10 @@ function renderSkills() {
                 div.classList.add("qingbo-switch");
                 div.dataset.qingboMove = String(skillData.qingboMove);
                 div.appendChild(createQingboSwitchButton(op, skillData, switchGroup));
+            }
+            if (battleSkillVariants) {
+                div.classList.add("battle-skill-switch");
+                div.appendChild(createBattleSkillVariantSwitch(op, skillData));
             }
             skillRow.appendChild(div);
             attachSkillTooltipEvents(div, skillData);
@@ -1109,7 +1207,7 @@ function renderSkills() {
     if (typeof updateMobileUndoButton === "function") updateMobileUndoButton();
 }
 
-function createQuickSkillSource(skill, operator) {
+function createQuickSkillSource(skill, operator, battleSkillVariants = null) {
     const item = document.createElement("div");
     item.className = "skill skill-small rotation-quick-skill";
     item.dataset.id = String(skill.id);
@@ -1119,6 +1217,10 @@ function createQuickSkillSource(skill, operator) {
         item.dataset.skillLane = getSimulationSkillLane(skillData);
     }
     item.appendChild(createSkillIcon(skillData, { size: "small", useSmallIcon: true }));
+    if (battleSkillVariants) {
+        item.classList.add("battle-skill-switch");
+        item.appendChild(createBattleSkillVariantSwitch(operator, skillData));
+    }
     if (skill.siHostEvent) {
         item.setAttribute("aria-label", skill.name);
         item.title = skill.name;
@@ -1213,8 +1315,8 @@ function renderRotationQuickSkills() {
         const operator = operators.find(candidate => candidate.id === operatorId);
         if (!operator) return;
         const skills = getDisplaySkillsForOperator(operator)
-            .map(entry => resolveSkillForAttributeSelection(entry.skill, operator))
-            .filter(skill => !isFinalStrikeSkillForPanel(skill));
+            .map(entry => ({...entry, skill: resolveSkillForAttributeSelection(entry.skill, operator)}))
+            .filter(({skill}) => !isFinalStrikeSkillForPanel(skill));
         if (!skills.length) return;
 
         const group = document.createElement("div");
@@ -1225,7 +1327,7 @@ function renderRotationQuickSkills() {
         const row = document.createElement("div");
         row.className = "skill-row rotation-quick-skill-row";
         row.style.setProperty("--mobile-skill-count", String(Math.max(1, skills.length)));
-        skills.forEach(skill => row.appendChild(createQuickSkillSource(skill, operator)));
+        skills.forEach(({skill, battleSkillVariants}) => row.appendChild(createQuickSkillSource(skill, operator, battleSkillVariants)));
         group.append(createMobileOperatorSummary(operator, selectedTeam.indexOf(operatorId)), name, row);
         groups.appendChild(group);
     });

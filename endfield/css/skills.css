@@ -940,11 +940,13 @@
     height: 23px;
 }
 
-.skill-small.qingbo-switch {
+.skill-small.qingbo-switch,
+.skill-small.battle-skill-switch {
     overflow: visible;
 }
 
-.qingbo-switch-btn {
+.qingbo-switch-btn,
+.battle-skill-switch-btn {
     position: absolute;
     right: -2px;
     top: -3px;
@@ -971,7 +973,8 @@
         inset 0 0 0 1px rgba(255,255,255,0.06);
 }
 
-.qingbo-switch-btn:hover {
+.qingbo-switch-btn:hover,
+.battle-skill-switch-btn:hover {
     border-color: rgba(255,255,255,0.9);
     color: #ffffff;
 }

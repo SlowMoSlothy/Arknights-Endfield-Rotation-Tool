@@ -50,6 +50,99 @@ test('Stars Shifted replaces the Battle Skill only within its 20-second form', (
   assert.equal(base.name, 'Darkness Cowed');
 });
 
+test('an explicitly selected Bolt Rush obeys the same Combo window without rewriting its stored ID', () => {
+  const ctx = context();
+  const entry = {uid: 'existing-bs2', id: 3405};
+  const intervals = ctx.buildOperatorFormIntervals([{time: 5, sourceOperatorId: 34, skillData: byId(3403)}], 40);
+  for (const [time, expected] of [[4, 3402], [5, 3405], [24.9, 3405], [25, 3402]]) {
+    assert.equal(ctx.resolveOperatorFormAction(byId(entry.id), 34, time, intervals).id, expected);
+    assert.equal(entry.id, 3405);
+  }
+  assert.equal(ctx.resolveOperatorFormAction(byId(entry.id), 34, 6, []).id, 3402);
+  assert.equal(ctx.resolveOperatorFormAction(byId(entry.id), 1, 6, []).id, 3405);
+  assert.equal(ctx.resolveOperatorFormAction(byId(3404), 34, 6, intervals).id, 3404);
+});
+
+function panelContext(simulation = false) {
+  const ctx = context();
+  ctx.operators[0].name = 'Argent Flow';
+  ctx.selectedSkill = {id: 3402};
+  ctx.isSimulationTimelineMode = () => simulation;
+  ctx.getTimelineSecondsPerSlot = () => 1;
+  ctx.getTimelineBasicAttackData = () => null;
+  vm.runInContext(fs.readFileSync('endfield/js/ui/skillsPanel.js', 'utf8'), ctx);
+  ctx.renderSkills = () => {};
+  ctx.syncQingboMoveStateFromRotation = () => {};
+  return ctx;
+}
+
+test('one Argent Flow Battle Skill source switches variants and selection without editing the rotation', () => {
+  const ctx = panelContext(), op = ctx.operators[0];
+  ctx.rotation = [{uid: 'saved-skill', id: 3402}, {uid: 'saved-bs2', id: 3405}];
+  const before = JSON.stringify(ctx.rotation);
+  let displayed = ctx.getDisplaySkillsForOperator(op);
+  assert.equal(displayed.length, 5);
+  assert.equal(displayed.filter(item => item.battleSkillVariants).length, 1);
+  assert.equal(displayed.find(item => item.battleSkillVariants).skill.id, 3402);
+  ctx.cycleArgentFlowBattleSkill(op, 3402);
+  displayed = ctx.getDisplaySkillsForOperator(op);
+  assert.equal(displayed.find(item => item.battleSkillVariants).skill.id, 3405);
+  assert.equal(ctx.selectedSkill.id, 3405);
+  assert.equal(JSON.stringify(ctx.rotation), before);
+  ctx.cycleArgentFlowBattleSkill(op, 3405);
+  assert.equal(ctx.selectedSkill.id, 3402);
+  const miFu = {id: 27, skills: [{id: 2702}, {id: 2705}, {id: 2706}]};
+  assert.equal(ctx.getDisplaySkillsForOperator(miFu)[0].switchGroup.length, 3);
+});
+
+test('rotation edits refresh the BS preview after Combo, at expiry and after deleting the Combo', () => {
+  const ctx = panelContext(true), op = ctx.operators[0];
+  const active = () => ctx.getDisplaySkillsForOperator(op).find(item => item.battleSkillVariants).skill.id;
+  ctx.rotation = [{id: 3403, time: 5}, {id: 3405, time: 24.9}];
+  ctx.refreshSkillsAfterRotationChange();
+  assert.equal(active(), 3405);
+  ctx.rotation[1].time = 25;
+  ctx.refreshSkillsAfterRotationChange();
+  assert.equal(active(), 3402);
+  ctx.rotation.splice(0, 1);
+  ctx.refreshSkillsAfterRotationChange();
+  assert.equal(active(), 3402);
+  const slots = panelContext();
+  slots.rotation = [{id: 3403}, ...Array.from({length: 30}, () => ({id: 3404}))];
+  assert.equal(slots.getArgentFlowBattleSkillFromRotation(slots.operators[0]).id, 3405);
+});
+
+test('the variant button stops touch propagation and switches without placing a skill', () => {
+  const ctx = panelContext(), events = {};
+  ctx.document = {createElement: () => ({dataset: {}, setAttribute() {}, addEventListener: (name, listener) => {events[name] = listener;}})};
+  const button = ctx.createBattleSkillVariantSwitch(ctx.operators[0], byId(3402));
+  let prevented = 0, stopped = 0;
+  const event = {preventDefault: () => prevented++, stopPropagation: () => stopped++};
+  events.pointerdown(event); events.pointerup(event); events.click(event);
+  assert.equal(button.textContent, '1');
+  assert.equal(prevented, 3); assert.equal(stopped, 3);
+  assert.equal(ctx.selectedSkill.id, 3405);
+  assert.equal(ctx.rotation.length, 0);
+});
+
+test('share imports and mode changes refresh the preview while a manual choice survives an unchanged render', () => {
+  const ctx = panelContext(), op = ctx.operators[0];
+  const active = () => ctx.getDisplaySkillsForOperator(op).find(item => item.battleSkillVariants).skill.id;
+  assert.equal(active(), 3402);
+  ctx.cycleArgentFlowBattleSkill(op, 3402);
+  assert.equal(active(), 3405);
+  assert.equal(active(), 3405);
+  ctx.rotation = [{id: 3403, time: 0}, {id: 3404, time: 21}];
+  assert.equal(active(), 3405);
+  ctx.isSimulationTimelineMode = () => true;
+  assert.equal(active(), 3402);
+  assert.equal(ctx.selectedSkill.id, 3402);
+  ctx.rotation = [{id: 3403, time: 10}, {id: 3405, time: 15}];
+  assert.equal(active(), 3405);
+  ctx.rotation = [];
+  assert.equal(active(), 3402);
+});
+
 test('Bolt Rush forces Electrification, consumes Electric Infliction and conditionally applies Vulnerability', () => {
   const ctx = context(), original = byId(3405);
   const empty = ctx.resolveSlotModeSkillData(original, {});

@@ -286,7 +286,7 @@ function handleTapInput(e) {
             delete skillEl.dataset.longPressConsumed;
             return;
         }
-        if (e.target.closest(".qingbo-switch-btn, .operator-attribute-variant-btn")) return;
+        if (e.target.closest(".qingbo-switch-btn, .battle-skill-switch-btn, .operator-attribute-variant-btn")) return;
         const action = getTapActionFromSkillElement(skillEl);
         if (!action) return;
         if (isCompactMobilePlanner() && action.actionType !== BASIC_ATTACK_ACTION_TYPE) {

@@ -128,6 +128,17 @@ function getActiveOperatorForm(operatorId, time, intervals = [], eventOrder = In
 
 function resolveOperatorFormAction(actionData, operatorId, time, intervals = [], context = {}) {
     if (!actionData) return actionData;
+    // Explicit replacement IDs (including imported Bolt Rush entries) use the
+    // same activation window as their base action, without rewriting saved IDs.
+    const replacement = (typeof operatorFormActionVariants !== "undefined" && Array.isArray(operatorFormActionVariants)
+        ? operatorFormActionVariants : []).find(variant => variant.enabled !== false
+            && Number(variant.operatorId) === Number(operatorId)
+            && Number(variant.actionOverride?.id) === Number(actionData.id)
+            && /^skill:\d+$/.test(variant.actionKey)
+            && Number(variant.actionKey.slice(6)) !== Number(actionData.id));
+    if (replacement && typeof getSkillById === "function") {
+        actionData = getSkillById(Number(replacement.actionKey.slice(6))) || actionData;
+    }
     const form = getActiveOperatorForm(operatorId, time, intervals, context.eventOrder ?? Infinity);
     if (!form) return actionData;
 
