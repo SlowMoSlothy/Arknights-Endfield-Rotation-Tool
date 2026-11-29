@@ -387,7 +387,14 @@ function card(share) {
   copy.type = "button";
   copy.setAttribute("aria-label", `Copy link to ${share.title || share.short_code}`);
   copy.addEventListener("click", () => copyShare(share, copy));
-  footer.appendChild(copy);
+  const actions = create("div", "card-actions");
+  actions.appendChild(copy);
+  const remove = window.RotationShareModeration?.createDeleteButton(share, async () => {
+    discoverState.previewCache.delete(text(share.short_code).toUpperCase());
+    await loadData();
+  });
+  if (remove) actions.appendChild(remove);
+  footer.appendChild(actions);
   const bottom = create("div", "card-bottom");
   bottom.appendChild(footer);
   if (window.RotationShareEngagement) bottom.appendChild(window.RotationShareEngagement.create(share.short_code));
@@ -662,6 +669,7 @@ function init() {
   if (typeof supabaseClient !== "undefined" && supabaseClient?.auth?.onAuthStateChange) supabaseClient.auth.onAuthStateChange(() => {
     if (discoverState.mine) setTimeout(loadData, 0);
   });
+  window.RotationShareModeration?.onChange(render);
   loadData();
 }
 
