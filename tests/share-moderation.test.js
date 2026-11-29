@@ -152,3 +152,17 @@ test('Discover loads moderation before rendering cards and refreshes its directo
   assert.match(page, /RotationShareModeration\?\.createDeleteButton\(share, async \(\) => \{[\s\S]*previewCache\.delete[\s\S]*await loadData\(\)/);
   assert.match(page, /RotationShareModeration\?\.onChange\(render\)/);
 });
+
+test('legacy provenance survives owner edits and prevents deleted imports being recreated', () => {
+  assert.match(sql, /add column if not exists legacy_rotation_id uuid/);
+  assert.match(sql, /before insert or update on public\.rotation_share_codes/);
+  assert.match(sql, /new\.legacy_rotation_id := old\.legacy_rotation_id/);
+  assert.match(sql, /legacy_marker := old\.payload_hash/);
+  assert.match(sql, /new\.payload_hash := 'legacy-community:' \|\| new\.legacy_rotation_id::text/);
+  assert.match(sql, /imported\.created_by is not distinct from legacy\.submitted_by/);
+  assert.match(sql, /imported\.created_at = legacy\.created_at/);
+  assert.match(sql, /generate_series\(0, 99\)/);
+  assert.match(sql, /having count\(\*\) = 1/);
+  assert.match(sql, /where id = deleted_share\.legacy_rotation_id/);
+  assert.doesNotMatch(sql, /where 'legacy-community:' \|\| id::text = deleted_share\.payload_hash/);
+});
