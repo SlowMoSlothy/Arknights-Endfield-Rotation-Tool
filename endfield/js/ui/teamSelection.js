@@ -372,25 +372,7 @@ function renderOperatorFilters() {
 }
 
 function createSelectionAvatar(op, elementType, cardIndex) {
-    const frame = document.createElement("span");
-    frame.className = "operator-avatar-frame";
-    frame.dataset.element = elementType;
-    frame.style.setProperty("--avatar-phase", `${-(cardIndex % 9) * 0.53}s`);
-
-    const ring = document.createElement("span");
-    ring.className = "operator-avatar-ring";
-    ring.setAttribute("aria-hidden", "true");
-    const crop = document.createElement("span");
-    crop.className = "operator-avatar-crop";
-    const image = document.createElement("img");
-    image.src = op.icon;
-    image.alt = op.name;
-    crop.appendChild(image);
-    const effects = document.createElement("span");
-    effects.className = "operator-avatar-effects";
-    effects.setAttribute("aria-hidden", "true");
-    frame.append(ring, crop, effects);
-    return frame;
+    return createOperatorAvatarFrame(op, elementType, cardIndex);
 }
 
 function renderOperatorList() {

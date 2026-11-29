@@ -23,3 +23,27 @@ globalThis.resolveOperatorPortraitAsset = function (assetPath) {
         .find(value => value.toLowerCase() === match[1].toLowerCase());
     return name ? `assets/operators/avatars/refined/${name}.png` : assetPath;
 };
+
+// The selection dialog and planner use the same element contour and crop layers.
+globalThis.createOperatorAvatarFrame = function (op, elementType, index = 0) {
+    const element = ["heat", "cryo", "electric", "nature", "physical"].includes(elementType) ? elementType : "neutral";
+    const frame = document.createElement("span");
+    frame.className = `operator-avatar-frame operator-element-${element}`;
+    frame.dataset.element = element;
+    frame.style.setProperty("--avatar-phase", `${-(index % 9) * 0.53}s`);
+    const ring = document.createElement("span");
+    ring.className = "operator-avatar-ring";
+    ring.setAttribute("aria-hidden", "true");
+    const crop = document.createElement("span");
+    crop.className = "operator-avatar-crop";
+    const image = document.createElement("img");
+    image.src = op.icon || op.background || "";
+    image.alt = op.name || "";
+    image.decoding = "async";
+    crop.appendChild(image);
+    const effects = document.createElement("span");
+    effects.className = "operator-avatar-effects";
+    effects.setAttribute("aria-hidden", "true");
+    frame.append(ring, crop, effects);
+    return frame;
+};

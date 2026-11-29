@@ -789,6 +789,18 @@ function createOperatorInfoLoadoutButton(op, slot) {
     return button;
 }
 
+function createPlannerOperatorPortrait(op, index, className = "") {
+    const element = typeof normalizeSkillElementType === "function" ? normalizeSkillElementType(op.elementType) : "neutral";
+    const portrait = createOperatorAvatarFrame(op, element, index);
+    portrait.classList.add("operator-info-portrait");
+    if (className) portrait.classList.add(className);
+    portrait.setAttribute("aria-hidden", "true");
+    const image = portrait.querySelector("img");
+    image.alt = "";
+    if (!className) image.loading = "lazy";
+    return portrait;
+}
+
 function createOperatorSideInfo(op, index) {
     const hero = document.createElement("div");
     hero.className = "operator-side-info";
@@ -811,15 +823,7 @@ function createOperatorSideInfo(op, index) {
         leader.textContent = "Leader";
         traits.appendChild(leader);
     }
-    const portrait = document.createElement("div");
-    portrait.className = "operator-info-portrait";
-    portrait.setAttribute("aria-hidden", "true");
-    const image = document.createElement("img");
-    image.src = op.icon || op.background || "";
-    image.alt = "";
-    image.decoding = "async";
-    image.loading = "lazy";
-    portrait.appendChild(image);
+    const portrait = createPlannerOperatorPortrait(op, index);
     const loadout = document.createElement("div");
     loadout.className = "operator-info-loadout";
     loadout.appendChild(createOperatorInfoLoadoutButton(op, "weapon"));
@@ -838,13 +842,7 @@ function createMobileOperatorInfoToggle(op, index, operatorWrapper) {
     button.className = "operator-mobile-info-toggle";
     button.setAttribute("aria-label", `${op.name}: equipment and operator information`);
     button.setAttribute("aria-controls", `operatorSideInfo-${op.id}`);
-    const portrait = document.createElement("span");
-    portrait.className = "operator-info-portrait operator-info-mobile-avatar";
-    portrait.setAttribute("aria-hidden", "true");
-    const image = document.createElement("img");
-    image.src = op.icon || op.background || "";
-    image.alt = "";
-    portrait.appendChild(image);
+    const portrait = createPlannerOperatorPortrait(op, index, "operator-info-mobile-avatar");
     const copy = document.createElement("span");
     copy.className = "operator-mobile-info-copy";
     const name = document.createElement("span");
@@ -859,11 +857,16 @@ function createMobileOperatorInfoToggle(op, index, operatorWrapper) {
     const chevron = document.createElement("span");
     chevron.className = "operator-mobile-info-chevron";
     chevron.setAttribute("aria-hidden", "true");
+    const gearLabel = document.createElement("span");
+    gearLabel.textContent = "Gear";
+    const arrow = document.createElement("span");
+    arrow.className = "operator-mobile-chevron-icon";
+    chevron.append(gearLabel, arrow);
     const update = () => {
         const expanded = expandedOperatorInfoIds.has(op.id);
         operatorWrapper.classList.toggle("is-info-expanded", expanded);
         button.setAttribute("aria-expanded", String(expanded));
-        chevron.textContent = expanded ? "▴" : "▾";
+        button.title = expanded ? "Hide equipment and operator information" : "Show equipment and operator information";
     };
     update();
     button.append(portrait, copy, chevron);
@@ -910,13 +913,7 @@ function createMobileOperatorTab(op, index) {
     if (op) {
         button.dataset.operatorPortrait = op.icon || "";
         if (index === 0) button.dataset.leader = "true";
-        const portrait = document.createElement("span");
-        portrait.className = "operator-info-portrait operator-tab-avatar";
-        portrait.setAttribute("aria-hidden", "true");
-        const image = document.createElement("img");
-        image.src = op.icon || op.background || "";
-        image.alt = "";
-        portrait.appendChild(image);
+        const portrait = createPlannerOperatorPortrait(op, index, "operator-tab-avatar");
         button.appendChild(portrait);
     } else {
         const plus = document.createElement("span");
@@ -1071,7 +1068,7 @@ function renderSkills() {
         skillRow.appendChild(skillOwner);
         const visibleSkills = getDisplaySkillsForOperator(op)
             .filter(({skill}) => uiSettings?.timelineMode !== "simulation" || !isFinalStrikeSkillForPanel(skill));
-        skillRow.style.setProperty("--mobile-skill-count", String(Math.max(1, visibleSkills.length)));
+        skillRow.style.setProperty("--mobile-skill-count", String(Math.min(6, Math.max(1, visibleSkills.length))));
         visibleSkills.forEach(({ skill, switchGroup }) => {
             skill = resolveSkillForAttributeSelection(skill, op);
             const div = document.createElement("div");

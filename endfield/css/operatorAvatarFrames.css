@@ -1,5 +1,5 @@
-/* Element effects belong to the selection portrait, below names and badges. */
-#operatorList .operator-avatar-frame {
+/* Shared element contours for selection and planner portraits, below names and badges. */
+:is(#operatorList, #skillList) .operator-avatar-frame {
     --avatar-highlight: #f6f7f0;
     --avatar-speed: 12s;
     --avatar-radius: 10px;
@@ -16,8 +16,8 @@
     transition: box-shadow .2s ease;
 }
 
-#operatorList .operator-avatar-ring,
-#operatorList .operator-avatar-effects {
+:is(#operatorList, #skillList) .operator-avatar-ring,
+:is(#operatorList, #skillList) .operator-avatar-effects {
     position: absolute;
     inset: -2px;
     display: block;
@@ -25,14 +25,14 @@
     pointer-events: none;
 }
 
-#operatorList .operator-avatar-ring {
+:is(#operatorList, #skillList) .operator-avatar-ring {
     z-index: 0;
     overflow: hidden;
     background: var(--element-color);
     box-shadow: 0 0 0 1px rgba(255,255,255,.18);
 }
 
-#operatorList .operator-avatar-ring::before {
+:is(#operatorList, #skillList) .operator-avatar-ring::before {
     content: "";
     position: absolute;
     inset: -70%;
@@ -41,7 +41,7 @@
     animation-delay: var(--avatar-phase, 0s);
 }
 
-#operatorList .operator-avatar-ring::after {
+:is(#operatorList, #skillList) .operator-avatar-ring::after {
     content: "";
     position: absolute;
     inset: 1px;
@@ -50,7 +50,7 @@
     pointer-events: none;
 }
 
-#operatorList .operator-avatar-crop {
+:is(#operatorList, #skillList) .operator-avatar-crop {
     position: absolute;
     inset: 0;
     z-index: 1;
@@ -60,7 +60,7 @@
     background: #151c1e;
 }
 
-#operatorList .operator-avatar-crop > img {
+:is(#operatorList, #skillList) .operator-avatar-crop > img {
     position: absolute;
     inset: 0;
     display: block;
@@ -72,8 +72,8 @@
     clip-path: none;
 }
 
-#operatorList .operator-avatar-effects { inset: -3px; z-index: 2; overflow: hidden; border-radius: calc(var(--avatar-radius) + 3px); }
-#operatorList .operator-avatar-effects::after {
+:is(#operatorList, #skillList) .operator-avatar-effects { inset: -3px; z-index: 2; overflow: hidden; border-radius: calc(var(--avatar-radius) + 3px); }
+:is(#operatorList, #skillList) .operator-avatar-effects::after {
     content: "";
     position: absolute;
     inset: 0;
@@ -83,24 +83,24 @@
 }
 
 /* Heat: a warm rim with embers rising along its sides. */
-#operatorList [data-element="heat"] { --avatar-highlight: #fff1b0; --avatar-speed: 5.5s; }
-#operatorList [data-element="heat"] .operator-avatar-effects::after {
+:is(#operatorList, #skillList) [data-element="heat"] { --avatar-highlight: #fff1b0; --avatar-speed: 5.5s; }
+:is(#operatorList, #skillList) [data-element="heat"] .operator-avatar-effects::after {
     background: radial-gradient(circle at 2% 88%, #ffe5a1 0 1px, transparent 2px), radial-gradient(circle at 98% 69%, #ffab51 0 1.5px, transparent 2.5px), radial-gradient(circle at 2% 42%, #ffce74 0 1px, transparent 2px), radial-gradient(circle at 98% 22%, #fff0c0 0 1px, transparent 2px);
     animation: rf-avatar-embers 3.8s ease-out infinite;
     animation-delay: var(--avatar-phase, 0s);
 }
 
 /* Cryo: slow icy highlights and crystalline corner glints. */
-#operatorList [data-element="cryo"] { --avatar-highlight: #f3ffff; --avatar-speed: 10.5s; }
-#operatorList [data-element="cryo"] .operator-avatar-effects::after {
+:is(#operatorList, #skillList) [data-element="cryo"] { --avatar-highlight: #f3ffff; --avatar-speed: 10.5s; }
+:is(#operatorList, #skillList) [data-element="cryo"] .operator-avatar-effects::after {
     background: linear-gradient(#e9ffff, #e9ffff) 6% 8% / 7px 1px no-repeat, linear-gradient(#e9ffff, #e9ffff) 9% 5% / 1px 7px no-repeat, linear-gradient(#bcefff, #bcefff) 94% 91% / 7px 1px no-repeat, linear-gradient(#bcefff, #bcefff) 91% 94% / 1px 7px no-repeat;
     animation: rf-avatar-frost 5s ease-in-out infinite;
     animation-delay: var(--avatar-phase, 0s);
 }
 
 /* Electric: a bright orbit and a small arc on the rim. */
-#operatorList [data-element="electric"] { --avatar-highlight: #fffde4; --avatar-speed: 3.8s; }
-#operatorList [data-element="electric"] .operator-avatar-effects::after {
+:is(#operatorList, #skillList) [data-element="electric"] { --avatar-highlight: #fffde4; --avatar-speed: 3.8s; }
+:is(#operatorList, #skillList) [data-element="electric"] .operator-avatar-effects::after {
     inset: auto;
     left: 0;
     top: 16%;
@@ -113,8 +113,8 @@
 }
 
 /* Nature: green light and a drifting leaf at the border. */
-#operatorList [data-element="nature"] { --avatar-highlight: #ddffc6; --avatar-speed: 8s; }
-#operatorList [data-element="nature"] .operator-avatar-effects::after {
+:is(#operatorList, #skillList) [data-element="nature"] { --avatar-highlight: #ddffc6; --avatar-speed: 8s; }
+:is(#operatorList, #skillList) [data-element="nature"] .operator-avatar-effects::after {
     inset: auto;
     left: 1px;
     bottom: 13%;
@@ -127,8 +127,8 @@
 }
 
 /* Physical: polished silver with a restrained moving metal glint. */
-#operatorList [data-element="physical"] { --avatar-highlight: #fff; --avatar-speed: 12s; }
-#operatorList [data-element="physical"] .operator-avatar-effects::after {
+:is(#operatorList, #skillList) [data-element="physical"] { --avatar-highlight: #fff; --avatar-speed: 12s; }
+:is(#operatorList, #skillList) [data-element="physical"] .operator-avatar-effects::after {
     inset: auto;
     left: 8%;
     top: 1px;
@@ -140,11 +140,11 @@
     animation-delay: var(--avatar-phase, 0s);
 }
 
-#operatorList .operator-card:not(.disabled):hover .operator-avatar-frame {
+:is(#operatorList, #skillList) .operator-card:not(.disabled):hover .operator-avatar-frame {
     box-shadow: 0 0 12px var(--element-glow), 0 0 24px var(--element-glow);
 }
-#operatorList .operator-card.disabled :is(.operator-avatar-ring, .operator-avatar-effects)::before,
-#operatorList .operator-card.disabled .operator-avatar-effects::after { animation-play-state: paused; }
+:is(#operatorList, #skillList) .operator-card.disabled :is(.operator-avatar-ring, .operator-avatar-effects)::before,
+:is(#operatorList, #skillList) .operator-card.disabled .operator-avatar-effects::after { animation-play-state: paused; }
 
 @keyframes rf-avatar-orbit { to { transform: rotate(360deg); } }
 @keyframes rf-avatar-embers {
@@ -173,15 +173,15 @@
 }
 
 @media (min-width: 901px) {
-    #operatorList .operator-avatar-frame { width: 76px; height: 76px; margin-bottom: 6px; --avatar-radius: 11px; }
+    :is(#operatorList, #skillList) .operator-avatar-frame { width: 76px; height: 76px; margin-bottom: 6px; --avatar-radius: 11px; }
 }
 @media (max-width: 900px) {
-    #operatorList .operator-avatar-frame { width: 50px; height: 50px; --avatar-radius: 15px; }
-    #selectionScreen.team-modal-open #operatorList .operator-avatar-frame { width: 52px; height: 52px; --avatar-radius: 10px; }
+    :is(#operatorList, #skillList) .operator-avatar-frame { width: 50px; height: 50px; --avatar-radius: 15px; }
+    #selectionScreen.team-modal-open :is(#operatorList, #skillList) .operator-avatar-frame { width: 52px; height: 52px; --avatar-radius: 10px; }
 }
 @media (prefers-reduced-motion: reduce) {
-    #operatorList .operator-avatar-ring::before,
-    #operatorList .operator-avatar-effects::after { animation: none; }
-    #operatorList .operator-card:hover { animation: none; transform: none; }
-    #operatorList .operator-avatar-frame { transition: none; }
+    :is(#operatorList, #skillList) .operator-avatar-ring::before,
+    :is(#operatorList, #skillList) .operator-avatar-effects::after { animation: none; }
+    :is(#operatorList, #skillList) .operator-card:hover { animation: none; transform: none; }
+    :is(#operatorList, #skillList) .operator-avatar-frame { transition: none; }
 }
