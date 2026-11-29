@@ -201,6 +201,32 @@ test("operators can equip only weapons matching their weapon type", () => {
   );
 });
 
+test("Slot mode can configure and persist a loadout without enabling damage calculations", () => {
+  const context = createWeaponContext();
+  vm.runInContext(fs.readFileSync("endfield/js/data/gearData.js", "utf8"), context);
+  context.uiSettings.timelineMode = "slot";
+  const armor = context.GEAR_DATABASE.armor[0];
+
+  assert.equal(context.setEquippedWeaponForOperator(8, "lone_barge"), true);
+  assert.equal(context.setWeaponPotentialForOperator(8, 3), true);
+  assert.equal(context.setWeaponEssenceForOperator(8, "primary", 2), true);
+  assert.equal(context.setOperatorPotentialForOperator(8, 2), true);
+  assert.equal(context.setEquippedGearForOperator(8, "armor", armor.key), true);
+  assert.equal(context.setEquippedWeaponForOperator(8, "wave_tide"), false);
+  assert.equal(context.getOperatorSimulationLoadoutStats(8), null);
+  assert.deepEqual(JSON.parse(JSON.stringify(context.getShareableOperatorLoadouts())), {});
+
+  context.loadOperatorLoadouts();
+  assert.equal(context.getEquippedWeaponKey(8), "lone_barge");
+  assert.equal(context.getEquippedWeaponPotential(8), 3);
+  assert.equal(context.getEquippedWeaponEssence(8).primary, 2);
+  assert.equal(context.getOperatorLoadout(8).operatorPotential, 2);
+  assert.equal(context.getOperatorLoadout(8).armor.key, armor.key);
+  context.uiSettings.timelineMode = "simulation";
+  assert.equal(context.getShareableOperatorLoadouts()[8].armor.key, armor.key);
+  assert.ok(context.getOperatorSimulationLoadoutStats(8).totalAtk > 0);
+});
+
 test("weapon rarity renders as stars instead of a numeric star label", () => {
   const context = createWeaponContext();
   assert.equal(context.getWeaponRarityStars(context.weapons[0]), "\u2605\u2605\u2605\u2605\u2605\u2605");
@@ -316,7 +342,7 @@ test("weapon Potential and Essence allocations are shared only in Simulation Mod
   assert.equal(legacyV7Payload.operatorLoadouts[8].weapon.essence, 5);
 
   context.uiSettings.timelineMode = "slot";
-  assert.equal(context.setEquippedWeaponForOperator(12, "finishing_call"), false);
+  assert.equal(context.setEquippedWeaponForOperator(12, "finishing_call"), true);
   const slotCode = context.createBuildShareCode();
   const slotPayload = context.parseBuildShareCode(slotCode);
   assert.deepEqual(JSON.parse(JSON.stringify(slotPayload.operatorLoadouts)), {});

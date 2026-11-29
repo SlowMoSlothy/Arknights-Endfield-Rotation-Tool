@@ -722,6 +722,107 @@ function getOperatorSkillCardBackground(op) {
     return op?.background || op?.icon;
 }
 
+function createOperatorInfoTrait(label, iconPath, element = false) {
+    const trait = document.createElement("div");
+    trait.className = `operator-info-trait${element ? " is-element" : ""}`;
+    if (iconPath) {
+        const icon = document.createElement("img");
+        icon.src = iconPath;
+        icon.alt = "";
+        icon.setAttribute("aria-hidden", "true");
+        icon.addEventListener("error", () => icon.remove());
+        trait.appendChild(icon);
+    }
+    const text = document.createElement("span");
+    text.textContent = label;
+    trait.appendChild(text);
+    return trait;
+}
+
+function createOperatorInfoLoadoutButton(op, slot) {
+    const weaponSlot = slot === "weapon";
+    const weapon = typeof getEquippedWeapon === "function" ? getEquippedWeapon(op.id) : null;
+    const loadout = typeof getOperatorLoadout === "function" ? getOperatorLoadout(op.id) : {};
+    const gear = ["armor", "gloves", "kit1", "kit2"].flatMap(key => {
+        const item = loadout[key];
+        const entry = item && typeof getGearByKey === "function"
+            ? getGearByKey(item.key, key.startsWith("kit") ? "kits" : key) : null;
+        return entry ? [entry] : [];
+    });
+    const label = weaponSlot ? "Weapon" : "Equipment";
+    const value = weaponSlot ? (weapon?.name || "Choose weapon")
+        : (gear.length ? `${gear.length}/4 equipped` : "Choose gear");
+    const description = weaponSlot ? value : (gear.map(item => item.name).join(", ") || "No gear equipped");
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "operator-info-loadout-button";
+    button.dataset.loadoutSlot = slot;
+    button.classList.toggle("equipped", weaponSlot ? Boolean(weapon) : gear.length > 0);
+    button.setAttribute("aria-label", `${op.name}: ${label} · ${description}`);
+    button.setAttribute("aria-haspopup", "dialog");
+    button.title = `${label}: ${description}`;
+    button.disabled = typeof openOperatorLoadoutModal !== "function";
+
+    if (weaponSlot && typeof createLoadoutWeaponIcon === "function") {
+        button.appendChild(createLoadoutWeaponIcon("operator-info-loadout-icon", weapon));
+    } else if (!weaponSlot && typeof createLoadoutGearIcon === "function") {
+        button.appendChild(createLoadoutGearIcon("operator-info-loadout-icon", gear[0], slot));
+    }
+    const copy = document.createElement("span");
+    copy.className = "operator-info-loadout-copy";
+    const heading = document.createElement("span");
+    heading.className = "operator-info-loadout-label";
+    heading.textContent = label;
+    const summary = document.createElement("span");
+    summary.className = "operator-info-loadout-value";
+    summary.textContent = value;
+    copy.append(heading, summary);
+    button.appendChild(copy);
+    button.addEventListener("click", event => {
+        event.preventDefault();
+        event.stopPropagation();
+        if (typeof hideSkillTooltip === "function") hideSkillTooltip();
+        if (typeof openOperatorLoadoutModal === "function") openOperatorLoadoutModal(op.id, slot);
+    });
+    return button;
+}
+
+function createOperatorSideInfo(op, index) {
+    const hero = document.createElement("div");
+    hero.className = "operator-side-info";
+    const traits = document.createElement("div");
+    traits.className = "operator-info-traits";
+    const element = typeof normalizeSkillElementType === "function"
+        ? normalizeSkillElementType(op.elementType) : String(op.elementType || "neutral").toLowerCase();
+    traits.appendChild(createOperatorInfoTrait(
+        typeof formatElementLabel === "function" ? formatElementLabel(element) : element,
+        typeof getFilterIconPath === "function" ? getFilterIconPath("element", element) : "", true
+    ));
+    traits.appendChild(createOperatorInfoTrait(
+        op.operatorClass || "Class unknown",
+        op.operatorClass && typeof getFilterIconPath === "function" ? getFilterIconPath("operatorClass", op.operatorClass) : ""
+    ));
+    if (index === 0) {
+        const leader = document.createElement("span");
+        leader.className = "operator-info-leader";
+        leader.textContent = "Leader";
+        traits.appendChild(leader);
+    }
+    const portrait = document.createElement("div");
+    portrait.className = "operator-info-portrait";
+    portrait.setAttribute("aria-hidden", "true");
+    const image = document.createElement("img");
+    image.src = op.icon || op.background || "";
+    image.alt = "";
+    image.decoding = "async";
+    portrait.appendChild(image);
+    const loadout = document.createElement("div");
+    loadout.className = "operator-info-loadout";
+    loadout.append(createOperatorInfoLoadoutButton(op, "weapon"), createOperatorInfoLoadoutButton(op, "armor"));
+    hero.append(traits, portrait, loadout);
+    return hero;
+}
+
 function createMobileOperatorSummary(op, index) {
     const button = document.createElement("button");
     button.type = "button";
@@ -788,8 +889,9 @@ function renderSkills() {
             ? normalizeSkillElementType(op.elementType)
             : String(op.elementType || "neutral").trim().toLowerCase();
         operatorWrapper.classList.add(`operator-element-${operatorElement || "neutral"}`);
+        operatorWrapper.classList.add("has-side-info");
+        operatorWrapper.dataset.operatorId = String(op.id);
 
-        operatorWrapper.appendChild(createMobileOperatorSummary(op, index));
         const card = document.createElement("div");
         card.className = "operator-skill-card";
         const bgPath = getOperatorSkillCardBackground(op);
@@ -809,12 +911,6 @@ function renderSkills() {
         opName.className = "operator-skill-name";
         opName.textContent = op.name;
         opRow.appendChild(opName);
-        if (index === 0) {
-            const leaderBadge = document.createElement("div");
-            leaderBadge.className = "leader-badge";
-            leaderBadge.textContent = "Leader";
-            card.appendChild(leaderBadge);
-        }
         const skillRow = document.createElement("div");
         skillRow.className = "skill-row operator-owned-skill-row";
         skillRow.setAttribute("aria-label", `${op.name} skills`);
@@ -854,10 +950,8 @@ function renderSkills() {
         opRow.appendChild(detailBtn);
         opRow.appendChild(swapBtn);
         card.appendChild(opRow);
+        card.appendChild(createOperatorSideInfo(op, index));
         operatorWrapper.appendChild(card);
-        if (uiSettings?.timelineMode === "simulation") {
-            operatorWrapper.appendChild(createWeaponLoadoutControl(op));
-        }
         operatorWrapper.appendChild(skillRow);
         wrapper.appendChild(operatorWrapper);
     });

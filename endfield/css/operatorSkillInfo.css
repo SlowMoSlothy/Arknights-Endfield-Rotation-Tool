@@ -1,0 +1,267 @@
+/* Operator cards share the same portrait, traits and loadout on every screen. */
+#builderScreen #rotationBuilderPanel .operators-skills-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-items: start;
+    width: 100%;
+    gap: 12px;
+}
+
+#builderScreen #rotationBuilderPanel .operator-skill-wrapper.empty {
+    width: 100%;
+    min-width: 0;
+}
+
+#builderScreen #rotationBuilderPanel .operator-skill-wrapper.empty .operator-skill-add-card {
+    width: 100%;
+    min-width: 0;
+    min-height: 242px;
+}
+
+#builderScreen #rotationBuilderPanel .operator-skill-wrapper.has-side-info {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    min-width: 0;
+    padding: 0;
+    gap: 0;
+    border: 0;
+    background: transparent;
+}
+
+#builderScreen #rotationBuilderPanel .has-side-info > .operator-skill-card {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    min-height: 0;
+    height: auto;
+    box-sizing: border-box;
+    border-radius: 14px 14px 0 0;
+}
+
+#builderScreen #rotationBuilderPanel .has-side-info .operator-skill-card::before {
+    display: none;
+}
+
+#builderScreen #rotationBuilderPanel .has-side-info .operator-skill-name {
+    min-height: 44px;
+    height: auto;
+    padding: 6px 45px;
+    font-size: 14px;
+    line-height: 1.3;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+#builderScreen #rotationBuilderPanel .has-side-info .operator-skill-detail-btn,
+#builderScreen #rotationBuilderPanel .has-side-info .swap-operator-btn {
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+    min-height: 40px;
+    border-radius: 10px;
+}
+
+#builderScreen #rotationBuilderPanel .has-side-info .operator-skill-detail-btn { left: 2px; }
+#builderScreen #rotationBuilderPanel .has-side-info .swap-operator-btn { right: 2px; }
+
+.operator-side-info {
+    display: grid;
+    grid-template-columns: minmax(44px, .75fr) minmax(58px, 1fr) minmax(82px, 1fr);
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    min-height: 150px;
+    padding: 8px;
+    box-sizing: border-box;
+}
+
+.operator-info-traits {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-width: 0;
+    gap: 12px;
+}
+
+.operator-info-trait {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+    min-width: 0;
+    color: #e3e9e4;
+    font-size: 11px;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+}
+
+.operator-info-trait img {
+    display: block;
+    width: 22px;
+    height: 22px;
+    object-fit: contain;
+}
+
+.operator-info-trait.is-element { color: var(--element-color, #e3e9e4); }
+.operator-info-leader { color: #f8f546; font-size: 11px; font-weight: 700; }
+
+.operator-info-portrait {
+    position: relative;
+    min-width: 0;
+    height: 134px;
+    overflow: hidden;
+    border-radius: 9px;
+    background: radial-gradient(ellipse at bottom, rgba(248, 245, 70, .08), transparent 75%);
+}
+
+.operator-info-portrait img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: center 35%;
+}
+
+/* The frame supplies the crop; avoid applying the square-avatar clip twice. */
+#builderScreen #rotationBuilderPanel .operator-info-portrait img { clip-path: none; }
+
+.operator-info-loadout {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    gap: 6px;
+}
+
+.operator-info-loadout-button {
+    display: block;
+    position: relative;
+    width: 100%;
+    min-width: 0;
+    min-height: 56px;
+    padding: 6px 4px;
+    box-sizing: border-box;
+    border: 1px solid #46514c;
+    border-radius: 9px;
+    background: #20282a;
+    color: #f4f5f2;
+    text-align: left;
+    font: inherit;
+    cursor: pointer;
+}
+
+.operator-info-loadout-button:hover { border-color: #a7ad6c; background: #2b3432; }
+.operator-info-loadout-button:focus-visible { outline: 2px solid #f8f546; outline-offset: 2px; }
+.operator-info-loadout-button:disabled { opacity: .6; cursor: default; }
+.operator-info-loadout-button.equipped { border-color: #6d7447; }
+
+/* Reuse the existing equipment artwork and its broken-image fallback. */
+.operator-info-loadout .operator-info-loadout-icon {
+    position: absolute;
+    top: 5px;
+    left: 4px;
+    width: 18px;
+    height: 18px;
+    min-width: 18px;
+    border-radius: 4px;
+}
+
+.operator-info-loadout .operator-info-loadout-icon svg { width: 14px; height: 14px; }
+.operator-info-loadout-copy { display: grid; gap: 3px; min-width: 0; }
+.operator-info-loadout-label { padding-left: 20px; color: #b5c0b8; font-size: 11px; line-height: 1.25; }
+.operator-info-loadout-value {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    color: #f4f5f2;
+    font-size: 11px;
+    line-height: 1.3;
+}
+
+#builderScreen #rotationBuilderPanel .has-side-info > .operator-owned-skill-row {
+    display: flex;
+    position: relative;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-width: 0;
+    height: auto;
+    min-height: 48px;
+    margin: 0;
+    padding: 5px 6px;
+    gap: 4px;
+    transform: none;
+    border: 1px solid color-mix(in srgb, var(--element-color, #777) 50%, #39413e);
+    border-top: 0;
+    border-radius: 0 0 14px 14px;
+    box-sizing: border-box;
+    background: #111818;
+}
+
+#builderScreen #rotationBuilderPanel .has-side-info > .operator-owned-skill-row > .skill-small {
+    flex: 0 0 36px;
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+    min-height: 36px;
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+#builderScreen #rotationBuilderPanel .has-side-info .operator-owned-skill-row .ef-skill-icon {
+    --ef-size: 34px;
+    width: 34px;
+    height: 34px;
+    min-width: 34px;
+    min-height: 34px;
+}
+
+#builderScreen #rotationBuilderPanel .has-side-info .operator-skill-owner { display: none; }
+#builderScreen #rotationBuilderPanel .has-side-info .operator-skill-owner:has(.operator-attribute-variant) {
+    display: flex;
+    position: static;
+    order: 2;
+    flex-basis: 100%;
+    width: 100%;
+    max-width: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    transform: none;
+    overflow: visible;
+}
+
+#builderScreen #rotationBuilderPanel .has-side-info .operator-skill-owner:has(.operator-attribute-variant) > :not(.operator-attribute-variant) { display: none; }
+#builderScreen #rotationBuilderPanel .has-side-info .operator-attribute-variant { margin: 0; padding: 0; border: 0; }
+#builderScreen #rotationBuilderPanel .has-side-info .operator-attribute-variant-btn { min-width: 44px; min-height: 32px; font-size: 11px; }
+
+.loadout-mode-note { margin: 0; padding: 0 24px 12px; color: #bec9c1; font-size: 12px; line-height: 1.5; }
+.loadout-mode-note[hidden] { display: none; }
+
+@media (min-width: 701px) and (max-width: 1099px) {
+    #builderScreen #rotationBuilderPanel .operators-skills-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 700px) {
+    #builderScreen #rotationBuilderPanel .operators-skills-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    .operator-side-info { grid-template-columns: minmax(58px, .8fr) minmax(76px, 1.2fr) minmax(90px, 1fr); min-height: 118px; padding: 6px 10px; gap: 8px; }
+    .operator-info-portrait { height: 106px; }
+    .operator-info-loadout-button { min-height: 48px; }
+    .operator-info-traits { gap: 9px; }
+    #builderScreen #rotationBuilderPanel .has-side-info > .operator-owned-skill-row { justify-content: space-evenly; min-height: 54px; }
+    #builderScreen #rotationBuilderPanel .has-side-info > .operator-owned-skill-row > .skill-small { flex-basis: 44px; width: 44px; height: 44px; min-width: 44px; min-height: 44px; touch-action: pan-y; }
+    #builderScreen #rotationBuilderPanel .has-side-info .operator-owned-skill-row .ef-skill-icon { --ef-size: 40px; width: 40px; height: 40px; min-width: 40px; min-height: 40px; }
+    #builderScreen #rotationBuilderPanel .has-side-info .operator-skill-detail-btn,
+    #builderScreen #rotationBuilderPanel .has-side-info .swap-operator-btn { width: 44px; height: 44px; min-width: 44px; min-height: 44px; }
+    #builderScreen #rotationBuilderPanel .has-side-info .operator-skill-name { padding-left: 48px; padding-right: 48px; }
+    #builderScreen #rotationBuilderPanel .has-side-info .operator-attribute-variant-btn { min-height: 44px; }
+    #builderScreen #rotationBuilderPanel .operator-skill-wrapper.empty .operator-skill-add-card { min-height: 88px; height: auto; }
+}
+
+@media (pointer: coarse) and (min-width: 701px) {
+    #builderScreen #rotationBuilderPanel .has-side-info > .operator-owned-skill-row > .skill-small { flex-basis: 44px; width: 44px; height: 44px; min-width: 44px; min-height: 44px; }
+}

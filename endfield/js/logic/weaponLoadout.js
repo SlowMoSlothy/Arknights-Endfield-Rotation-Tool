@@ -856,8 +856,6 @@ function getEquippedWeaponEssence(operatorId) {
 }
 
 function setEquippedWeaponForOperator(operatorId, weaponKey) {
-    if (!isWeaponLoadoutSimulationMode()) return false;
-
     const operator = getWeaponLoadoutOperator(operatorId);
     if (!operator) return false;
 
@@ -894,7 +892,6 @@ function setEquippedWeaponForOperator(operatorId, weaponKey) {
 }
 
 function setOperatorPotentialForOperator(operatorId, potential) {
-    if (!isWeaponLoadoutSimulationMode()) return false;
     const operator = getWeaponLoadoutOperator(operatorId);
     if (!operator) return false;
     operatorLoadouts[String(operator.id)] = {
@@ -906,7 +903,6 @@ function setOperatorPotentialForOperator(operatorId, potential) {
 }
 
 function setWeaponPotentialForOperator(operatorId, potential) {
-    if (!isWeaponLoadoutSimulationMode()) return false;
     const operator = getWeaponLoadoutOperator(operatorId);
     const current = getOperatorLoadout(operatorId);
     const weapon = getWeaponByKey(current.weapon?.key);
@@ -926,8 +922,6 @@ function setWeaponPotentialForOperator(operatorId, potential) {
 }
 
 function setWeaponEssenceForOperator(operatorId, channelOrValue, value = null) {
-    if (!isWeaponLoadoutSimulationMode()) return false;
-
     const operator = getWeaponLoadoutOperator(operatorId);
     const current = getOperatorLoadout(operatorId);
     const weapon = getWeaponByKey(current.weapon?.key);
@@ -955,7 +949,6 @@ function setWeaponEssenceForOperator(operatorId, channelOrValue, value = null) {
 }
 
 function setEquippedGearForOperator(operatorId, slot, gearKey) {
-    if (!isWeaponLoadoutSimulationMode()) return false;
     const operator = getWeaponLoadoutOperator(operatorId);
     if (!operator) return false;
 
@@ -1969,17 +1962,17 @@ function renderOperatorLoadoutModal() {
     renderLoadoutWeaponDetails(operator);
 }
 
-function openOperatorLoadoutModal(operatorId) {
-    if (!isWeaponLoadoutSimulationMode()) return false;
-
+function openOperatorLoadoutModal(operatorId, slot = "weapon") {
     const operator = getWeaponLoadoutOperator(operatorId);
     const modal = document.getElementById("operatorLoadoutModal");
     if (!operator || !modal) return false;
 
     activeLoadoutOperatorId = Number(operator.id);
-    activeLoadoutSlot = "weapon";
+    activeLoadoutSlot = LOADOUT_SLOT_KEYS.includes(slot) ? slot : "weapon";
     loadoutModalPreviousFocus = document.activeElement;
     renderOperatorLoadoutModal();
+    const modeNote = document.getElementById("loadoutModeNote");
+    if (modeNote) modeNote.hidden = isWeaponLoadoutSimulationMode();
     modal.classList.add("open");
     modal.setAttribute("aria-hidden", "false");
     document.getElementById("closeOperatorLoadoutModalBtn")?.focus();
@@ -1991,10 +1984,12 @@ function closeOperatorLoadoutModal() {
     if (!modal) return;
     modal.classList.remove("open");
     modal.setAttribute("aria-hidden", "true");
+    // Equipping an item redraws the cards, so the original trigger may be detached.
+    const returnSlot = loadoutModalPreviousFocus?.dataset?.loadoutSlot || "weapon";
+    const returnFocus = loadoutModalPreviousFocus?.isConnected ? loadoutModalPreviousFocus
+        : document.querySelector(`.operator-skill-wrapper[data-operator-id="${activeLoadoutOperatorId}"] [data-loadout-slot="${returnSlot}"]`);
     activeLoadoutOperatorId = null;
-    if (loadoutModalPreviousFocus && typeof loadoutModalPreviousFocus.focus === "function") {
-        loadoutModalPreviousFocus.focus();
-    }
+    if (returnFocus && typeof returnFocus.focus === "function") returnFocus.focus();
     loadoutModalPreviousFocus = null;
 }
 
