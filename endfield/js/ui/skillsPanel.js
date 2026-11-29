@@ -1,5 +1,8 @@
 let activeSkillTooltipElement = null;
 let qingboSkillMoveState = {};
+const expandedOperatorInfoIds = new Set();
+let activeMobileOperatorSlot = null;
+let mobileOperatorTabsInitialized = false;
 
 const QINGBO_MOVE_NAME_PATTERNS = [
     { move: 1, pattern: /\b(move\s*1|cloudtrapper)\b/i },
@@ -789,6 +792,7 @@ function createOperatorInfoLoadoutButton(op, slot) {
 function createOperatorSideInfo(op, index) {
     const hero = document.createElement("div");
     hero.className = "operator-side-info";
+    hero.id = `operatorSideInfo-${op.id}`;
     const traits = document.createElement("div");
     traits.className = "operator-info-traits";
     const element = typeof normalizeSkillElementType === "function"
@@ -814,6 +818,7 @@ function createOperatorSideInfo(op, index) {
     image.src = op.icon || op.background || "";
     image.alt = "";
     image.decoding = "async";
+    image.loading = "lazy";
     portrait.appendChild(image);
     const loadout = document.createElement("div");
     loadout.className = "operator-info-loadout";
@@ -825,6 +830,127 @@ function createOperatorSideInfo(op, index) {
     ["armor", "gloves", "kit1", "kit2"].forEach(slot => gearRow.appendChild(createOperatorInfoLoadoutButton(op, slot)));
     hero.append(traits, portrait, loadout, gearRow);
     return hero;
+}
+
+function createMobileOperatorInfoToggle(op, index, operatorWrapper) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "operator-mobile-info-toggle";
+    button.setAttribute("aria-label", `${op.name}: equipment and operator information`);
+    button.setAttribute("aria-controls", `operatorSideInfo-${op.id}`);
+    const portrait = document.createElement("span");
+    portrait.className = "operator-info-portrait operator-info-mobile-avatar";
+    portrait.setAttribute("aria-hidden", "true");
+    const image = document.createElement("img");
+    image.src = op.icon || op.background || "";
+    image.alt = "";
+    portrait.appendChild(image);
+    const copy = document.createElement("span");
+    copy.className = "operator-mobile-info-copy";
+    const name = document.createElement("span");
+    name.textContent = op.name;
+    copy.appendChild(name);
+    if (index === 0) {
+        const leader = document.createElement("span");
+        leader.className = "operator-info-leader";
+        leader.textContent = "Leader";
+        copy.appendChild(leader);
+    }
+    const chevron = document.createElement("span");
+    chevron.className = "operator-mobile-info-chevron";
+    chevron.setAttribute("aria-hidden", "true");
+    const update = () => {
+        const expanded = expandedOperatorInfoIds.has(op.id);
+        operatorWrapper.classList.toggle("is-info-expanded", expanded);
+        button.setAttribute("aria-expanded", String(expanded));
+        chevron.textContent = expanded ? "▴" : "▾";
+    };
+    update();
+    button.append(portrait, copy, chevron);
+    button.addEventListener("click", event => {
+        event.preventDefault();
+        event.stopPropagation();
+        if (expandedOperatorInfoIds.has(op.id)) expandedOperatorInfoIds.delete(op.id);
+        else expandedOperatorInfoIds.add(op.id);
+        update();
+    });
+    return button;
+}
+
+function updateMobileOperatorTabs() {
+    const list = document.getElementById("skillList");
+    if (!list) return;
+    const mobile = window.innerWidth <= 700;
+    const tabs = [...list.querySelectorAll(".operator-mobile-tab")];
+    const panels = list.querySelectorAll(".operators-skills-grid > .operator-skill-wrapper");
+    const tabList = list.querySelector(".operator-mobile-tabs");
+    if (tabList) tabList.hidden = !mobile;
+    tabs.forEach(tab => {
+        const selected = Number(tab.dataset.teamSlot) === activeMobileOperatorSlot;
+        tab.setAttribute("aria-selected", String(selected));
+        tab.tabIndex = selected ? 0 : -1;
+    });
+    panels.forEach(panel => {
+        panel.hidden = mobile && Number(panel.dataset.teamSlot) !== activeMobileOperatorSlot;
+        panel.setAttribute("role", mobile ? "tabpanel" : "group");
+        if (mobile) panel.setAttribute("aria-labelledby", `operatorSkillTab-${panel.dataset.teamSlot}`);
+        else panel.removeAttribute("aria-labelledby");
+    });
+}
+
+function createMobileOperatorTab(op, index) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "operator-mobile-tab";
+    button.id = `operatorSkillTab-${index}`;
+    button.dataset.teamSlot = String(index);
+    button.setAttribute("role", "tab");
+    button.setAttribute("aria-controls", `operatorSkillPanel-${index}`);
+    button.setAttribute("aria-label", op ? `${op.name}${index === 0 ? " · Leader" : ""}` : `Choose operator for slot ${index + 1}`);
+    if (op) {
+        button.dataset.operatorPortrait = op.icon || "";
+        if (index === 0) button.dataset.leader = "true";
+        const portrait = document.createElement("span");
+        portrait.className = "operator-info-portrait operator-tab-avatar";
+        portrait.setAttribute("aria-hidden", "true");
+        const image = document.createElement("img");
+        image.src = op.icon || op.background || "";
+        image.alt = "";
+        portrait.appendChild(image);
+        button.appendChild(portrait);
+    } else {
+        const plus = document.createElement("span");
+        plus.className = "operator-tab-empty";
+        plus.textContent = "+";
+        plus.setAttribute("aria-hidden", "true");
+        button.appendChild(plus);
+    }
+    const name = document.createElement("span");
+    name.className = "operator-tab-name";
+    name.textContent = op?.name || `Slot ${index + 1}`;
+    button.appendChild(name);
+    const activate = (slot, focus = false) => {
+        activeMobileOperatorSlot = slot;
+        hideSkillTooltip();
+        updateMobileOperatorTabs();
+        if (focus) document.getElementById(`operatorSkillTab-${slot}`)?.focus();
+    };
+    button.addEventListener("click", event => {
+        event.preventDefault();
+        event.stopPropagation();
+        activate(index, true);
+    });
+    button.addEventListener("keydown", event => {
+        const keys = ["ArrowLeft", "ArrowRight", "Home", "End"];
+        if (!keys.includes(event.key)) return;
+        event.preventDefault();
+        event.stopPropagation();
+        const count = selectedTeam.length;
+        const next = event.key === "Home" ? 0 : event.key === "End" ? count - 1
+            : (index + (event.key === "ArrowRight" ? 1 : -1) + count) % count;
+        activate(next, true);
+    });
+    return button;
 }
 
 function createMobileOperatorSummary(op, index) {
@@ -871,15 +997,28 @@ function createMobileOperatorSummary(op, index) {
 function renderSkills() {
     const list = document.getElementById("skillList");
     if (!list) return;
+    const focusedTabSlot = list.querySelector(".operator-mobile-tab:focus")?.dataset.teamSlot;
     list.innerHTML = "";
     hideSkillTooltip();
     initMobileSkillTooltipClose();
     const wrapper = document.createElement("div");
     wrapper.className = "operators-skills-grid";
+    const tabs = document.createElement("div");
+    tabs.className = "operator-mobile-tabs";
+    tabs.setAttribute("role", "tablist");
+    tabs.setAttribute("aria-label", "Team operators");
+    if (activeMobileOperatorSlot === null || activeMobileOperatorSlot >= selectedTeam.length) {
+        const firstOperator = selectedTeam.findIndex(id => id !== null && operators.some(op => op.id === id));
+        activeMobileOperatorSlot = Math.max(0, firstOperator);
+    }
     selectedTeam.forEach((opId, index) => {
         const op = opId !== null ? operators.find(operator => operator.id === opId) : null;
+        tabs.appendChild(createMobileOperatorTab(op, index));
         const operatorWrapper = document.createElement("div");
         operatorWrapper.className = "operator-skill-wrapper";
+        operatorWrapper.id = `operatorSkillPanel-${index}`;
+        operatorWrapper.dataset.teamSlot = String(index);
+        operatorWrapper.setAttribute("aria-label", op ? `${op.name} skills and equipment` : `Team slot ${index + 1}`);
         if (index === 0) operatorWrapper.classList.add("leader");
 
         if (!op) {
@@ -915,6 +1054,7 @@ function renderSkills() {
         opName.className = "operator-skill-name";
         opName.textContent = op.name;
         opRow.appendChild(opName);
+        opRow.appendChild(createMobileOperatorInfoToggle(op, index, operatorWrapper));
         const skillRow = document.createElement("div");
         skillRow.className = "skill-row operator-owned-skill-row";
         skillRow.setAttribute("aria-label", `${op.name} skills`);
@@ -959,7 +1099,15 @@ function renderSkills() {
         operatorWrapper.appendChild(skillRow);
         wrapper.appendChild(operatorWrapper);
     });
-    list.appendChild(wrapper);
+    list.append(tabs, wrapper);
+    updateMobileOperatorTabs();
+    if (!mobileOperatorTabsInitialized) {
+        mobileOperatorTabsInitialized = true;
+        window.addEventListener("resize", updateMobileOperatorTabs);
+    }
+    if (focusedTabSlot !== undefined && window.innerWidth <= 700) {
+        document.getElementById(`operatorSkillTab-${focusedTabSlot}`)?.focus();
+    }
     renderRotationQuickSkills();
     if (typeof updateMobileUndoButton === "function") updateMobileUndoButton();
 }

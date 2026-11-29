@@ -287,17 +287,75 @@
 
 .loadout-mode-note { margin: 0; padding: 0 24px 12px; color: #bec9c1; font-size: 12px; line-height: 1.5; }
 .loadout-mode-note[hidden] { display: none; }
+.operator-mobile-info-toggle { display: none; }
+.operator-mobile-tabs { display: none; }
+#builderScreen #rotationBuilderPanel .operator-skill-wrapper[hidden] { display: none !important; }
 
 @media (min-width: 701px) and (max-width: 1099px) {
     #builderScreen #rotationBuilderPanel .operators-skills-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 @media (max-width: 700px) {
-    #builderScreen #rotationBuilderPanel .operators-skills-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    #builderScreen #rotationBuilderPanel .operator-mobile-tabs {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 5px;
+        margin-bottom: 8px;
+    }
+    .operator-mobile-tab {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        min-width: 0;
+        min-height: 76px;
+        padding: 5px 3px;
+        box-sizing: border-box;
+        border: 1px solid #46514c;
+        border-radius: 9px;
+        background: #172021;
+        color: #d5dfd7;
+        font: inherit;
+        cursor: pointer;
+    }
+    .operator-mobile-tab[aria-selected="true"] { border-color: #f8f546; background: #2b342c; color: #f4f5f2; }
+    .operator-mobile-tab:focus-visible { outline: 2px solid #f8f546; outline-offset: -3px; }
+    .operator-mobile-tab[data-leader="true"]::after { content: "★"; position: absolute; top: 2px; right: 4px; color: #f8f546; font-size: 11px; pointer-events: none; }
+    #builderScreen #rotationBuilderPanel .operator-tab-avatar { flex: 0 0 30px; width: 30px; height: 30px; max-width: 30px; border-radius: 6px; }
+    .operator-tab-name { display: flex; align-items: center; justify-content: center; min-height: 28px; font-size: 11px; font-weight: 700; line-height: 1.2; text-align: center; overflow-wrap: anywhere; }
+    .operator-tab-empty { display: grid; place-items: center; width: 30px; height: 30px; color: #d9dc9d; font-size: 24px; }
+    #builderScreen #rotationBuilderPanel .operators-skills-grid { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+    #builderScreen #rotationBuilderPanel .has-side-info:not(.is-info-expanded) .operator-side-info { display: none; }
+    #builderScreen #rotationBuilderPanel .has-side-info .operator-skill-name { display: none; }
+    #builderScreen #rotationBuilderPanel .has-side-info .operator-row { min-height: 48px; }
+    #builderScreen #rotationBuilderPanel .operator-mobile-info-toggle {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        width: calc(100% - 92px);
+        min-width: 0;
+        min-height: 48px;
+        margin: 0 46px;
+        padding: 4px 0;
+        box-sizing: border-box;
+        border: 0;
+        background: transparent;
+        color: #f4f5f2;
+        text-align: left;
+        font: inherit;
+        cursor: pointer;
+    }
+    #builderScreen #rotationBuilderPanel .operator-mobile-info-toggle:focus-visible { outline: 2px solid #f8f546; outline-offset: -2px; border-radius: 6px; }
+    #builderScreen #rotationBuilderPanel .operator-info-mobile-avatar { flex: 0 0 36px; width: 36px; height: 36px; max-width: 36px; border-radius: 7px; }
+    .operator-mobile-info-copy { display: grid; min-width: 0; gap: 2px; font-size: 13px; line-height: 1.2; font-weight: 700; overflow-wrap: anywhere; }
+    .operator-mobile-info-copy .operator-info-leader { font-size: 11px; }
+    .operator-mobile-info-chevron { margin-left: auto; color: #d1d7b3; }
     .operator-side-info { grid-template-columns: minmax(58px, .8fr) minmax(76px, 1.2fr) minmax(90px, 1fr); padding: 6px 10px; gap: 8px; }
     .operator-info-loadout-button { min-height: 48px; }
     .operator-info-traits { gap: 9px; }
-    #builderScreen #rotationBuilderPanel .has-side-info > .operator-owned-skill-row { justify-content: space-evenly; min-height: 54px; }
+    #builderScreen #rotationBuilderPanel .has-side-info > .operator-owned-skill-row { justify-content: space-evenly; min-height: 48px; padding: 2px 4px; gap: 0; }
     #builderScreen #rotationBuilderPanel .has-side-info > .operator-owned-skill-row > .skill-small { flex-basis: 44px; width: 44px; height: 44px; min-width: 44px; min-height: 44px; touch-action: pan-y; }
     #builderScreen #rotationBuilderPanel .has-side-info .operator-owned-skill-row .ef-skill-icon { --ef-size: 40px; width: 40px; height: 40px; min-width: 40px; min-height: 40px; }
     #builderScreen #rotationBuilderPanel .has-side-info .operator-skill-detail-btn,

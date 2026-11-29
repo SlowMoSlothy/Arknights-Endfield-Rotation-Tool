@@ -280,6 +280,11 @@ function mapDatabaseOperator(row, skillRows, basicAttackConfig = null) {
 function mapDatabaseWeapon(row) {
     const raw = isPlainObject(row.raw_data) ? row.raw_data : {};
     const weaponKey = row.weapon_key || raw.key;
+    const storedIcon = row.icon_path || raw.icon;
+    // Older preview rows still carry the site logo although the artwork is available.
+    const icon = weaponKey === "star_of_tomorrow" && (!storedIcon || /(?:^|\/)favicon(?:-flat)?\.png(?:[?#]|$)/i.test(storedIcon))
+        ? "assets/weapons/star_of_tomorrow.png"
+        : storedIcon || (weaponKey ? `assets/weapons/${weaponKey}.png` : "");
 
     return {
         ...raw,
@@ -292,7 +297,7 @@ function mapDatabaseWeapon(row) {
         secondaryValue: row.secondary_value ?? raw.secondaryValue ?? null,
         secondaryIsPercent: row.secondary_is_percent ?? raw.secondaryIsPercent ?? false,
         passiveName: row.passive_name || raw.passiveName,
-        icon: row.icon_path || raw.icon || (weaponKey ? `assets/weapons/${weaponKey}.png` : ""),
+        icon,
         baseAtk: row.base_atk ?? raw.baseAtk,
         baseStatsLevel: row.base_stats_level ?? raw.baseStatsLevel
     };
