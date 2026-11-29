@@ -331,7 +331,11 @@
         color: #d5dfd7;
         font: inherit;
         cursor: pointer;
+        transition: border-color .18s ease, background-color .18s ease, box-shadow .18s ease;
     }
+    /* A transformed tab lifts its negative-z pointer above its own background. */
+    .operator-mobile-tab,
+    .operator-mobile-tab:is(:hover, :focus, :focus-visible, :active) { transform: none; }
     .operator-mobile-tab[aria-selected="true"] { border-color: #f8f546; background: #2b342c; color: #f4f5f2; }
     .operator-mobile-tab[aria-selected="true"]::before {
         content: "";
