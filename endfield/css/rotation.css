@@ -4425,6 +4425,20 @@
     bottom: auto;
 }
 
+/* Keep portrait decoration in its own layer below the sibling effect trays. */
+.rotation-timeline-slot-mode .rotation-skill-composite {
+    z-index: 0;
+}
+
+@media (max-width: 900px) {
+    /* Nested backdrop surfaces can cover overflowing effects on mobile Chrome. */
+    .rotation-timeline-slot-mode .rotation-slot,
+    .rotation-timeline-slot-mode .rotation-skill-composite {
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+    }
+}
+
 .rotation-buff-item,
 .rotation-debuff-item {
     width: var(--rotation-effect-size);
