@@ -12,7 +12,7 @@ function mount({ rpc, clipboardDenied = false } = {}) {
         "shareMetadataAuthorPreview", "shareMetadataIntro", "shareMetadataStatus", "shareMetadataModalTitle",
         "cancelShareMetadataBtn", "closeShareMetadataModalBtn", "dismissShareMetadataCardBtn", "copyPublishedShareLinkBtn",
         "shareMetadataCard", "shareMetadataCardType", "shareMetadataCardTitle", "shareMetadataCardAuthor", "shareMetadataCardCode",
-        "shareMetadataCardCreated", "shareMetadataCardDescription", "publishedShareLink", "publishedShareOpenLink",
+        "shareMetadataCardCreated", "shareMetadataCardDescription", "publishedShareLink",
         "publishedShareDiscoverLink", "shareMetadataCopyStatus", "publishRotationStatus", "publishRotationBtn",
         "updatePublishedShareBtn", "publishedShareEditNote", "submitShareMetadataBtn",
         "rotationPublishActions", "exportRotationBtn", "copyShareCodeBtn", "copyShareLinkBtn", "saveRotationMenuBtn"];
@@ -179,7 +179,6 @@ test("publication succeeds with a manual-copy link when clipboard access is deni
     assert.equal(m.get("shareMetadataCard").hidden, false);
     assert.equal(m.get("shareMetadataCardType").textContent, "Published in Discover");
     assert.equal(m.get("publishedShareLink").value, "https://rotationforge.gg/endfield/#share=ABC123");
-    assert.equal(m.get("publishedShareOpenLink").href, m.get("publishedShareLink").value);
     assert.equal(m.get("publishedShareDiscoverLink").href, "https://rotationforge.gg/endfield/community/?type=rotation");
     assert.match(m.get("shareMetadataCopyStatus").textContent, /Published successfully/);
     assert.match(m.get("shareMetadataCopyStatus").textContent, /copy it manually/);
