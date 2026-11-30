@@ -8,12 +8,14 @@ const tick = () => new Promise(resolve => setImmediate(resolve));
 const emptyResult = () => ({ data: { items: [], rotation_count: 0, simulation_count: 0 } });
 const populatedResult = () => ({ data: { items: [{ short_code: "ABC123", title: "An opener", share_type: "rotation", operator_ids: [1] }], rotation_count: 1, simulation_count: 0 } });
 
-function mount({ rpc = async () => emptyResult(), missingClient = false, tableError = "", signedIn = false } = {}) {
+function mount({ rpc = async () => emptyResult(), missingClient = false, tableError = "", signedIn = false,
+    operatorRows = [{ id: 1, slug: "perlica", name: "Perlica", element_type: "electric", operator_class: "Caster", icon_path: "assets/operators/avatars/Perlica.png" }], skillRows = [] } = {}) {
     const elements = new Map();
     function element(tag = "div") {
         return { tag, textContent: "", value: "", hidden: true, disabled: false, children: [], listeners: {}, attributes: {}, dataset: {},
             classList: { toggle() {} }, setAttribute(key, value) { this.attributes[key] = value; },
             replaceChildren(...children) { this.children = children; }, appendChild(child) { this.children.push(child); },
+            append(...children) { this.children.push(...children); },
             add(child) { this.children.push(child); },
             addEventListener(name, callback) { this.listeners[name] = callback; }, reset() {} };
     }
@@ -21,7 +23,7 @@ function mount({ rpc = async () => emptyResult(), missingClient = false, tableEr
         "refreshRotations", "myPublicationsOnly", "searchInput", "operatorFilter", "elementFilter", "classFilter", "sortSelect", "resetFilters", "communityToolbar"]) elements.set(id, element());
     const tabs = ["rotation", "simulation"].map(type => Object.assign(element("button"), { dataset: { shareType: type } }));
     let calls = 0, reloads = 0;
-    const c = { URL, URLSearchParams, Option: class { constructor(text, value) { this.text = text; this.value = value; } },
+    const c = { URL, URLSearchParams, structuredClone, Option: class { constructor(text, value) { this.text = text; this.value = value; } },
         console: { error() {} }, history: { replaceState() {} },
         location: { href: "https://rotationforge.gg/endfield/community/", search: "", reload: () => { reloads++; } },
         document: { getElementById: id => elements.get(id), createElement: element,
@@ -29,7 +31,7 @@ function mount({ rpc = async () => emptyResult(), missingClient = false, tableEr
         supabaseClient: missingClient ? null : {
             auth: { getSession: async () => ({ data: { session: signedIn ? { user: { id: "creator" } } : null } }) },
             from(table) { return { select() {
-                const query = Promise.resolve({ data: table === "operators" ? [{ id: 1, slug: "perlica", name: "Perlica", element_type: "electric", operator_class: "Caster", icon_path: "assets/operators/avatars/Perlica.png" }] : [],
+                const query = Promise.resolve({ data: table === "operators" ? operatorRows : skillRows,
                     error: tableError === table ? new Error("Unavailable table") : null });
                 query.eq = () => query;
                 return query;
@@ -169,4 +171,38 @@ test("a failed refresh replaces stale cards with an error, and a later retry rec
     await tick();
     assert.equal(m.get("rotationCount").textContent, "1 Rotation");
     assert.equal(m.get("rotationGrid").children[0].tag, "article");
+});
+
+test("Discover renders every Si planner fallback with its real icon and tooltip", async () => {
+    const m = mount({ operatorRows: [{ id: 33, slug: "si", name: "Si", element_type: "cryo" },
+        { id: 32, slug: "purrchena", name: "Purrchena" }] });
+    await tick();
+    for (const id of [900033, 3302, 3303, 3304, 3305, 3306, 3307]) {
+        const skill = m.c.getSkill(id);
+        assert.equal(skill.operatorId, 33);
+        assert.equal(skill.elementType, "cryo");
+        assert.ok(fs.existsSync(`endfield/${skill.iconSmall}`));
+        const icon = m.c.skillIcon({ type: "skill", id });
+        assert.equal(icon.title, skill.name);
+        const glyph = icon.children[1].children[0];
+        assert.equal(glyph.tag, "img");
+        assert.equal(glyph.src, `../${skill.iconSmall}`);
+    }
+    assert.equal(m.c.getSkill(3305).name, "Initial Stroke");
+    assert.equal(m.c.getSkill(3306).name, "Final Stroke");
+    assert.equal(m.c.getSkill(3202), null);
+});
+
+test("refresh replaces Si fallback with authored skills and preserves other database previews", async () => {
+    const authoredRows = [{ id: 999, operator_id: 999, name: "Historical skill", short_type: "BS",
+        icon_small_path: "assets/operators/skills/shared/dive_attack.png" }];
+    const m = mount({ operatorRows: [{ id: 33, slug: "si", name: "Si", element_type: "cryo" }], skillRows: authoredRows });
+    await tick();
+    assert.equal(m.c.getSkill(3305).name, "Initial Stroke");
+    authoredRows.push({ id: 3302, operator_id: 33, name: "Updated Brushwork", skill_type: "Battle Skill", short_type: "BS",
+        element_type: "cryo", icon_small_path: "assets/operators/skills/shared/dive_attack.png" });
+    await m.c.loadData();
+    assert.equal(m.c.getSkill(3302).name, "Updated Brushwork");
+    assert.equal(m.c.getSkill(3305), null);
+    assert.equal(m.c.getSkill(999).name, "Historical skill");
 });
