@@ -20,7 +20,13 @@ function element(tag = "div") {
   node.classList = {
     contains: name => node.className.split(" ").includes(name),
     add: name => { node.className += ` ${name}`; },
-    remove: name => { node.className = node.className.split(" ").filter(item => item !== name).join(" "); }
+    remove: name => { node.className = node.className.split(" ").filter(item => item !== name).join(" "); },
+    toggle(name, force) {
+      const add = force ?? !this.contains(name);
+      if (add && !this.contains(name)) this.add(name);
+      if (!add) this.remove(name);
+      return add;
+    }
   };
   return node;
 }
@@ -166,4 +172,45 @@ test("rerendering disconnects old observers and ignores queued intersections for
   const current = m.c.card(share);
   m.observers[1].intersect(current);
   assert.equal(m.calls.length, 1);
+});
+
+test("card descriptions expand and collapse without opening the planner on touch or desktop", () => {
+  for (const options of [{}, { mobile: false }, { mobile: false, preciseHover: true }]) {
+    const m = mount(options);
+    const content = "First line.\nMore rotation instructions.\nKeep the full description available.";
+    const item = m.c.card({ ...share, description: content });
+    const description = find(item, "description")[0];
+    const toggle = find(item, "description-toggle")[0];
+    assert.equal(description.textContent, content);
+    assert.equal(toggle.type, "button");
+    assert.equal(toggle.attributes["aria-controls"], description.id);
+    assert.equal(toggle.attributes["aria-expanded"], "false");
+    assert.equal(description.classList.contains("is-expanded"), false);
+    for (const expanded of [true, false]) {
+      toggle.listeners.click();
+      item.listeners.click({ target: toggle, preventDefault() { throw new Error("Description controls must not open the card"); } });
+      assert.equal(toggle.attributes["aria-expanded"], String(expanded));
+      assert.equal(toggle.textContent, expanded ? "Show less" : "Read more");
+      assert.equal(description.classList.contains("is-expanded"), expanded);
+      assert.equal(m.c.location.href, "https://rotationforge.gg/endfield/community/");
+      assert.equal(item.classList.contains("is-preview-open"), false);
+    }
+    for (const key of ["Enter", " "]) {
+      item.listeners.keydown({ target: toggle, key, preventDefault() { throw new Error("Keep native button keyboard activation"); } });
+    }
+  }
+});
+
+test("empty descriptions have no disclosure, and mobile retains the two-line preview", () => {
+  const m = mount();
+  for (const description of [undefined, "", "  "]) {
+    const item = m.c.card({ ...share, description });
+    assert.equal(find(item, "card-description").length, 0);
+    assert.equal(find(item, "description-toggle").length, 0);
+  }
+  const css = fs.readFileSync("endfield/community/style.css", "utf8");
+  assert.match(css, /\.description\s*\{[^}]*-webkit-line-clamp:\s*2;/);
+  assert.match(css, /\.description\.is-expanded\s*\{[^}]*-webkit-line-clamp:\s*unset;/);
+  assert.doesNotMatch(css, /\.rotation-card \.description[^{}]*\{\s*display:\s*none/);
+  assert.match(css, /\.card-description\s*\{[^}]*grid-column:\s*1 \/ -1;/);
 });

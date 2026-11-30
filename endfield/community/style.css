@@ -715,6 +715,13 @@ h1 {
   display: contents;
 }
 
+.card-description {
+  display: grid;
+  grid-column: 1 / -1;
+  gap: 3px;
+  min-width: 0;
+}
+
 .description {
   margin: 0;
   color: rgba(242, 242, 242, 0.76);
@@ -724,6 +731,36 @@ h1 {
   overflow: hidden;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
+  overflow-wrap: anywhere;
+}
+
+.description.is-expanded {
+  display: block;
+  overflow: visible;
+  -webkit-line-clamp: unset;
+  white-space: pre-line;
+}
+
+.description-toggle {
+  justify-self: start;
+  min-height: 32px;
+  padding: 3px 0;
+  border: 0;
+  background: transparent;
+  color: var(--yellow);
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.description-toggle:hover {
+  text-decoration: underline;
+}
+
+.description-toggle:focus-visible {
+  outline: 2px solid var(--yellow);
+  outline-offset: 3px;
+  border-radius: 3px;
 }
 
 .chip-row {
@@ -1145,7 +1182,6 @@ footer a {
   }
 
   .rotation-card .chip-row,
-  .rotation-card .description,
   .rotation-card .card-footer .stats {
     display: none;
   }

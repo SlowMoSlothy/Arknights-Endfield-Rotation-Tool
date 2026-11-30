@@ -13,8 +13,8 @@ test("Discover is a standalone directory linked from the planner", () => {
   assert.doesNotMatch(plannerHtml, /onclick="saveRotationInCommunity\(\)"/);
   assert.match(communityHtml, /<h1 id="pageTitle">Rotations &amp; Simulations<\/h1>/);
   assert.match(communityHtml, /id="rotationGrid"/);
-  assert.match(communityHtml, /style\.css\?v=20261129-admin-delete/);
-  assert.match(communityHtml, /community-page\.js\?v=20261130-planner-skills/);
+  assert.match(communityHtml, /style\.css\?v=20261130-description-preview/);
+  assert.match(communityHtml, /community-page\.js\?v=20261130-description-preview/);
 });
 
 test("Discover separates rotation and simulation shares", () => {
