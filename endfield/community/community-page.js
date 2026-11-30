@@ -374,7 +374,24 @@ function card(share) {
   head.append(titleWrap, open);
 
   item.append(meta, head);
-  if (text(share.description)) item.appendChild(create("p", "description", share.description));
+  if (text(share.description)) {
+    const description = create("p", "description", share.description);
+    description.id = `share-description-${share.short_code}`;
+    const toggle = create("button", "description-toggle", "Read more");
+    toggle.type = "button";
+    toggle.setAttribute("aria-expanded", "false");
+    toggle.setAttribute("aria-controls", description.id);
+    let expanded = false;
+    toggle.addEventListener("click", () => {
+      expanded = !expanded;
+      description.classList.toggle("is-expanded", expanded);
+      toggle.setAttribute("aria-expanded", String(expanded));
+      toggle.textContent = expanded ? "Show less" : "Read more";
+    });
+    const wrapper = create("div", "card-description");
+    wrapper.append(description, toggle);
+    item.appendChild(wrapper);
+  }
   item.appendChild(chipRow(share));
 
   const preview = previewPopover(share);
