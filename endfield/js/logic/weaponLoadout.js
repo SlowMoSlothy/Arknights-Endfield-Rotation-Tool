@@ -967,14 +967,14 @@ function setEquippedGearForOperator(operatorId, slot, gearKey) {
 }
 
 function getShareableOperatorLoadouts(team = selectedTeam) {
-    if (!isWeaponLoadoutSimulationMode() || !Array.isArray(team)) return {};
+    if (!Array.isArray(team)) return {};
 
     const loadouts = {};
     team.forEach(operatorId => {
         const id = Number(operatorId);
         if (!Number.isFinite(id)) return;
         const loadout = getOperatorLoadout(id);
-        if (loadout.weapon) loadouts[String(id)] = loadout;
+        if (LOADOUT_SLOT_KEYS.some(slot => loadout[slot])) loadouts[String(id)] = loadout;
     });
     return loadouts;
 }
@@ -982,7 +982,9 @@ function getShareableOperatorLoadouts(team = selectedTeam) {
 function getShareableOperatorWeaponLoadouts(team = selectedTeam) {
     const loadouts = getShareableOperatorLoadouts(team);
     return Object.fromEntries(
-        Object.entries(loadouts).map(([operatorId, loadout]) => [operatorId, loadout.weapon.key])
+        Object.entries(loadouts)
+            .filter(([, loadout]) => loadout.weapon)
+            .map(([operatorId, loadout]) => [operatorId, loadout.weapon.key])
     );
 }
 
