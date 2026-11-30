@@ -76,6 +76,27 @@ function createWeaponContext() {
   return context;
 }
 
+function createLoadoutShareContext() {
+  const context = createWeaponContext();
+  Object.assign(context, {
+    rotation: [{ id: 801 }],
+    operatorUltimateStates: {},
+    DEFAULT_SIMULATION_SP_PER_SECOND: 8,
+    BASIC_ATTACK_ACTION_TYPE: "basic_attack",
+    btoa: value => Buffer.from(value, "binary").toString("base64"),
+    atob: value => Buffer.from(value, "base64").toString("binary"),
+    URL, URLSearchParams,
+    crypto: { randomUUID: () => "imported-action" },
+    getSkillById: id => ({ id, operatorId: 8, name: "Test skill", type: "Battle Skill" }),
+    getSelectedEnemy: () => ({ id: "boss_dummy" }),
+    compactRotation() {}, ensureSlotCount() {}, saveTeam() {}
+  });
+  context.uiSettings.timelineMode = "slot";
+  vm.runInContext(fs.readFileSync("endfield/js/data/gearData.js", "utf8"), context);
+  vm.runInContext(shareCodeScript, context);
+  return context;
+}
+
 function createWeaponPassiveContext() {
   const context = {
     console,
@@ -214,7 +235,7 @@ test("Slot mode can configure and persist a loadout without enabling damage calc
   assert.equal(context.setEquippedGearForOperator(8, "armor", armor.key), true);
   assert.equal(context.setEquippedWeaponForOperator(8, "wave_tide"), false);
   assert.equal(context.getOperatorSimulationLoadoutStats(8), null);
-  assert.deepEqual(JSON.parse(JSON.stringify(context.getShareableOperatorLoadouts())), {});
+  assert.equal(context.getShareableOperatorLoadouts()[8].armor.key, armor.key);
 
   context.loadOperatorLoadouts();
   assert.equal(context.getEquippedWeaponKey(8), "lone_barge");
@@ -234,7 +255,7 @@ test("weapon rarity renders as stars instead of a numeric star label", () => {
   assert.doesNotMatch(weaponLoadoutScript, /\$\{Number\(weapon\.rarity\)[^\n]*-star/);
 });
 
-test("weapon Potential and Essence allocations are shared only in Simulation Mode", async () => {
+test("weapon Potential and Essence allocations are shared in Simulation and Slot modes", async () => {
   const context = createWeaponContext();
   context.rotation = [{ id: 801, type: "skill", time: 0 }];
   context.operatorUltimateStates = {};
@@ -342,16 +363,19 @@ test("weapon Potential and Essence allocations are shared only in Simulation Mod
   assert.equal(legacyV7Payload.operatorLoadouts[8].weapon.essence, 5);
 
   context.uiSettings.timelineMode = "slot";
+  context.rotation = [{ id: 801 }];
   assert.equal(context.setEquippedWeaponForOperator(12, "finishing_call"), true);
   const slotCode = context.createBuildShareCode();
   const slotPayload = context.parseBuildShareCode(slotCode);
-  assert.deepEqual(JSON.parse(JSON.stringify(slotPayload.operatorLoadouts)), {});
+  assert.equal(slotPayload.uiSettings.timelineMode, "slot");
+  assert.deepEqual(JSON.parse(JSON.stringify(slotPayload.operatorLoadouts)), JSON.parse(JSON.stringify(simulationPayload.operatorLoadouts)));
   const rotationShare = await context.createStoredBuildShare({ title: "Slot opener", description: "" });
   assert.equal(rotationShare.shortCode, "ROT123");
   assert.equal(rotationShare.shareType, "rotation");
   assert.equal(shareRpcCalls.at(-1).params.p_share_type, "rotation");
   assert.deepEqual(Array.from(shareRpcCalls.at(-1).params.p_operator_ids), [8]);
 
+  context.operatorLoadouts = {};
   const v8SlotBytes = context.createCompactShareBytes();
   const legacyV6Payload = context.parseBuildShareCode(`AERT6:${context.encodeShareBytes(v8SlotBytes)}`);
   assert.equal(legacyV6Payload.v, 6);
@@ -362,6 +386,88 @@ test("weapon Potential and Essence allocations are shared only in Simulation Mod
   const legacyV5Payload = context.parseBuildShareCode(`AERT5:${context.encodeShareBytes(legacyV5Bytes)}`);
   assert.equal(legacyV5Payload.v, 5);
   assert.equal(legacyV5Payload.operatorWeaponLoadouts, undefined);
+});
+
+test("Slot publications and private saves retain all five equipment slots and restore them in a fresh planner", async () => {
+  const source = createLoadoutShareContext();
+  const gear = source.GEAR_DATABASE;
+  source.setEquippedWeaponForOperator(8, "lone_barge");
+  source.setWeaponPotentialForOperator(8, 5);
+  source.setWeaponEssenceForOperator(8, { primary: 4, secondary: 3, skill: 2 });
+  for (const [slot, key] of Object.entries({
+    gloves: gear.gloves[0].key, armor: gear.armor[0].key,
+    kit1: gear.kits[0].key, kit2: gear.kits[1].key
+  })) source.setEquippedGearForOperator(8, slot, key);
+  source.setEquippedWeaponForOperator(12, "finishing_call");
+
+  const expected = {
+    weapon: { key: "lone_barge", potential: 5, essence: { primary: 4, secondary: 3, skill: 2 } },
+    gloves: { key: gear.gloves[0].key }, armor: { key: gear.armor[0].key },
+    kit1: { key: gear.kits[0].key }, kit2: { key: gear.kits[1].key }
+  };
+  let publication;
+  source.supabaseClient = { async rpc(name, params) {
+    assert.equal(name, "create_rotation_share");
+    publication = params;
+    return { data: { short_code: "GEAR01", share_type: params.p_share_type }, error: null };
+  } };
+  await source.createStoredBuildShare({ title: "Equipped Slot opener", description: "Equipment saved with the skill order." });
+  const published = source.parseBuildShareCode(publication.p_share_payload);
+  assert.equal(publication.p_share_type, "rotation");
+  assert.equal(published.uiSettings.timelineMode, "slot");
+  assert.deepEqual(JSON.parse(JSON.stringify(published.operatorLoadouts)), { 8: expected });
+  const privateSave = source.createBuildPersistencePayloadFromShareCode(publication.p_share_payload).payload;
+  assert.deepEqual(JSON.parse(JSON.stringify(privateSave.operatorLoadouts)), { 8: expected });
+  assert.equal(privateSave.team[0].kit2Key, expected.kit2.key);
+  assert.equal(privateSave.enemyId, "boss_dummy");
+
+  const target = createLoadoutShareContext();
+  await target.applyBuildShareCode(publication.p_share_payload);
+  const { operatorPotential, ...restored } = JSON.parse(JSON.stringify(target.getOperatorLoadout(8)));
+  assert.deepEqual(restored, expected);
+  assert.equal(target.uiSettings.timelineMode, "slot");
+  assert.equal(target.getOperatorSimulationLoadoutStats(8), null);
+  assert.equal(JSON.parse(target.localStorage.getItem("operatorLoadouts"))[8].kit2.key, expected.kit2.key);
+
+  source.setEquippedGearForOperator(8, "kit2", gear.kits[2].key);
+  assert.notEqual(source.createBuildShareCode(), publication.p_share_payload);
+});
+
+test("gear-only Slot loadouts round-trip in V14 and V13, clear stale equipment, and exclude empty or unselected operators", async () => {
+  const source = createLoadoutShareContext();
+  source.selectedTeam = [12, 8, null, null];
+  source.setEquippedGearForOperator(12, "armor", source.GEAR_DATABASE.armor[1].key);
+  source.setEquippedGearForOperator(12, "kit2", source.GEAR_DATABASE.kits[2].key);
+  source.setEquippedWeaponForOperator(10, "wave_tide");
+  const expected = {
+    weapon: null, gloves: null, armor: { key: source.GEAR_DATABASE.armor[1].key },
+    kit1: null, kit2: { key: source.GEAR_DATABASE.kits[2].key }
+  };
+  assert.deepEqual(Object.keys(source.getShareableOperatorLoadouts()), ["12"]);
+  assert.deepEqual(JSON.parse(JSON.stringify(source.getShareableOperatorWeaponLoadouts())), {});
+
+  const codes = [
+    source.createBuildShareCode(),
+    `AERT13:${source.encodeShareBytes(source.createCompactShareBytesV13())}`
+  ];
+  for (const code of codes) {
+    const payload = source.parseBuildShareCode(code);
+    assert.deepEqual(JSON.parse(JSON.stringify(payload.operatorLoadouts)), { 12: expected });
+    const privateSave = source.createBuildPersistencePayloadFromShareCode(code).payload;
+    assert.equal(privateSave.team[0].weaponKey, null);
+    assert.equal(privateSave.team[0].armorKey, expected.armor.key);
+
+    const target = createLoadoutShareContext();
+    target.setEquippedWeaponForOperator(12, "finishing_call");
+    target.setEquippedGearForOperator(12, "gloves", target.GEAR_DATABASE.gloves[0].key);
+    target.setEquippedWeaponForOperator(8, "lone_barge");
+    target.setEquippedWeaponForOperator(10, "wave_tide");
+    await target.applyBuildShareCode(code);
+    const { operatorPotential, ...restored } = JSON.parse(JSON.stringify(target.getOperatorLoadout(12)));
+    assert.deepEqual(restored, expected);
+    assert.equal(target.getEquippedWeaponKey(8), null);
+    assert.equal(target.getEquippedWeaponKey(10), "wave_tide");
+  }
 });
 
 test("packed share keys round-trip weapon names containing digits", () => {

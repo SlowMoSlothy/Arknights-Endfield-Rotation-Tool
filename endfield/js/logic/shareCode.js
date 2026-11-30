@@ -1871,9 +1871,9 @@ function readCompactShareOperatorLoadoutsV13(cursor) {
             }
         });
 
-        if (!weaponKey) continue;
+        if (!weaponKey && !optionalKeys.some(Boolean)) continue;
         loadouts[String(operatorId)] = {
-            weapon: {
+            weapon: weaponKey ? {
                 key: weaponKey,
                 potential: (activationBits & 7) + 1,
                 essence: {
@@ -1881,7 +1881,7 @@ function readCompactShareOperatorLoadoutsV13(cursor) {
                     secondary: (activationBits >> 7) & 15,
                     skill: (activationBits >> 11) & 15
                 }
-            },
+            } : null,
             gloves: optionalKeys[0] ? { key: optionalKeys[0] } : null,
             armor: optionalKeys[1] ? { key: optionalKeys[1] } : null,
             kit1: optionalKeys[2] ? { key: optionalKeys[2] } : null,

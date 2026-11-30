@@ -1,6 +1,12 @@
 (() => {
     // Release fixes without an issue report travel with the deployed code.
     const releaseEntries = [{
+        entry_key: "slot-gear-persistence",
+        title: "Slot rotations · Saved equipment",
+        summary: "Saved and shared Slot rotations now retain weapons, Potential, Essence and all four gear slots. Individual gear pieces are also preserved when no weapon is selected.",
+        thank_you: "",
+        fixed_at: "2026-11-30T00:00:00+01:00"
+    }, {
         entry_key: "mobile-operator-tabs",
         title: "Mobile planner · Operator tabs",
         summary: "Reduced scrolling on smartphones by grouping skill selection into four operator tabs. The selected operator stays active while skills are placed; weapon and gear details expand only when needed.",
