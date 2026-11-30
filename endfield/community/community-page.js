@@ -575,6 +575,21 @@ async function loadData() {
       throw new Error("Invalid share directory response");
     }
 
+    const skillRowsByOperatorId = new Map();
+    const previewSkillRows = new Map();
+    list(skillResult.data).forEach(row => {
+      const operatorId = Number(row.operator_id);
+      if (!skillRowsByOperatorId.has(operatorId)) skillRowsByOperatorId.set(operatorId, []);
+      skillRowsByOperatorId.get(operatorId).push(row);
+      previewSkillRows.set(Number(row.id), row);
+    });
+    list(operatorResult.data).forEach(row => {
+      getPlannerSkillRows(row, skillRowsByOperatorId.get(Number(row.id)) || []).forEach(skillRow => {
+        previewSkillRows.set(Number(skillRow.id), skillRow);
+      });
+    });
+    discoverState.skills = new Map([...previewSkillRows].map(([id, row]) => [id, mapDatabaseSkill(row)]));
+    discoverState.operators.clear();
     list(operatorResult.data).filter(row => row.is_visible !== false).forEach(row => {
       discoverState.operators.set(Number(row.id), {
         id: Number(row.id),
@@ -582,18 +597,6 @@ async function loadData() {
         operatorClass: row.operator_class,
         elementType: row.element_type,
         icon: mapDatabaseOperator(row, []).icon
-      });
-    });
-    list(skillResult.data).forEach(row => {
-      discoverState.skills.set(Number(row.id), {
-        id: Number(row.id),
-        name: text(row.name) || "Skill",
-        operatorId: Number(row.operator_id),
-        type: row.skill_type,
-        shortType: row.short_type,
-        elementType: row.element_type,
-        icon: row.icon_path,
-        iconSmall: row.icon_small_path
       });
     });
     discoverState.shares = list(shareResult.data?.items);
