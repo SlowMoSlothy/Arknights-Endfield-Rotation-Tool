@@ -1153,11 +1153,6 @@ function showBuildShareMetadata(share, options = {}) {
     const link = getPublishedBuildShareUrl(share);
     const linkInput = document.getElementById("publishedShareLink");
     if (linkInput) linkInput.value = link;
-    const openLink = document.getElementById("publishedShareOpenLink");
-    if (openLink) {
-        openLink.href = link;
-        openLink.textContent = share.shareType === BUILD_SHARE_TYPE_SIMULATION ? "Open simulation" : "Open rotation";
-    }
     const discoverLink = document.getElementById("publishedShareDiscoverLink");
     if (discoverLink) {
         const discover = new URL("community/", getBuildShareBaseUrl());
@@ -1165,7 +1160,7 @@ function showBuildShareMetadata(share, options = {}) {
         discoverLink.href = discover.href;
     }
     const copyStatus = document.getElementById("shareMetadataCopyStatus");
-    if (copyStatus) copyStatus.textContent = options.updated ? "Changes saved. Your existing link now opens the updated build." : options.published ? "Your build is published. The share link is ready." : "Share this link to open the build.";
+    if (copyStatus) copyStatus.textContent = options.updated ? "Changes saved. Your existing link now opens the updated build." : options.published ? "Your build is published. The share link is ready." : "Copy the link to share this build.";
     card.hidden = false;
     if (options.published) card.scrollIntoView({ block: "nearest", behavior: "smooth" });
 }
