@@ -302,6 +302,22 @@
 
     .planner-card .game-card-content { padding-top: 180px; }
 
+    .game-card.featured.rotation-database-card {
+      min-height: 280px;
+      background: #181d1f;
+    }
+
+    .rotation-database-art {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: auto;
+      pointer-events: none;
+      mask-image: linear-gradient(180deg, #000 55%, transparent 100%);
+    }
+
+    .rotation-database-card .game-card-content { padding-top: 180px; }
+
     .planner-card::before {
       content: "";
       position: absolute;
@@ -594,7 +610,7 @@
         <div>
           <h2 id="tools-title">Choose your tool</h2>
           <p>
-            Plan a rotation or browse the operator, weapon and enemy databases.
+            Plan a rotation, discover community builds, or explore the game databases.
           </p>
         </div>
       </div>
@@ -614,6 +630,20 @@
               buffs, debuffs, and reaction timing.
             </p>
             <span class="game-action">Open planner &nearr;</span>
+          </div>
+        </a>
+
+        <a class="game-card featured rotation-database-card" href="endfield/community/">
+          <img class="rotation-database-art" src="assets/rotation-database.webp" width="1200" height="640" loading="lazy" decoding="async" alt="">
+          <div class="game-card-content">
+            <div class="game-identity">
+              <span class="game-identity-copy">
+                <span class="game-name">Arknights: Endfield</span>
+                <h3 class="game-tool-name">Rotation Database</h3>
+              </span>
+            </div>
+            <p>Discover public rotations shared by the community. Find teams by operator, element or class, preview their skills, and open them in the planner.</p>
+            <span class="game-action">Browse community rotations &nearr;</span>
           </div>
         </a>
 
