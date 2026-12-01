@@ -3,14 +3,14 @@
   "app": "endfield-indigo",
   "platform": "win-x64",
   "edition": "local",
-  "version": "0.306.21",
-  "url": "https://github.com/SlowMoSlothy/Arknights-Endfield-Rotation-Tool/releases/download/indigo-v0.306.21/Endfield-Indigo-0.306.21-lokal-win-x64.exe",
-  "sha256": "90b9b3d61682d022b8520e6c781e7cadeb7e4807cef8aeacf46d0c56fb22af15",
-  "bytes": 135242101,
-  "notes": "Unterstützung für die aktuelle Endfield-Version. Aktualisierte Spieltabellen und Protokolldaten; angepasste Prüfung der Skill- und Effektdaten.",
+  "version": "0.306.22",
+  "url": "https://github.com/SlowMoSlothy/Arknights-Endfield-Rotation-Tool/releases/download/indigo-v0.306.22/Endfield-Indigo-0.306.22-lokal-win-x64.exe",
+  "sha256": "6edeb8a0f5c9f44461b3e92ebbecce8ca30563410d54275b6e2cc99425a99708",
+  "bytes": 135245685,
+  "notes": "Updateprüfung vor den Startprüfungen. Updates lassen sich direkt im Startfenster installieren, auch bei inkompatibler Spielversion.",
   "artwork": {
     "file": "Indigo-Artwork-6038c6d6d4632728f3e9868b.zip",
-    "url": "https://github.com/SlowMoSlothy/Arknights-Endfield-Rotation-Tool/releases/download/indigo-v0.306.21/Indigo-Artwork-6038c6d6d4632728f3e9868b.zip",
+    "url": "https://github.com/SlowMoSlothy/Arknights-Endfield-Rotation-Tool/releases/download/indigo-v0.306.22/Indigo-Artwork-6038c6d6d4632728f3e9868b.zip",
     "sha256": "6038c6d6d4632728f3e9868b56c26bffe362bcd171ddec180131336672a615a1",
     "bytes": 27822492
   }
