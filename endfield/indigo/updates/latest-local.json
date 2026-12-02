@@ -3,14 +3,14 @@
   "app": "endfield-indigo",
   "platform": "win-x64",
   "edition": "local",
-  "version": "0.306.24",
-  "url": "https://github.com/SlowMoSlothy/Arknights-Endfield-Rotation-Tool/releases/download/indigo-v0.306.24/Endfield-Indigo-0.306.24-lokal-win-x64.exe",
-  "sha256": "ee9208c733ee25cc145f0cda26f6ad72d52dcb24b755ce0438c4fadc7936258d",
-  "bytes": 135260021,
-  "notes": "Gemessene SP beim Skill-Einsatz in der Ereignisliste und den Zeitachsen-Tooltips. Eigene Team-SP-Spur mit Messpunkten und Liniendiagramm.",
+  "version": "0.306.25",
+  "url": "https://github.com/SlowMoSlothy/Arknights-Endfield-Rotation-Tool/releases/download/indigo-v0.306.25/Endfield-Indigo-0.306.25-lokal-win-x64.exe",
+  "sha256": "19bda4799061f37d07ebcffcfb4033bb87d50e11be01ea0693b8c0afa39afcf2",
+  "bytes": 135274869,
+  "notes": "SP-Verbrauch und Wiederherstellung aus eindeutig zugeordneten Spielmeldungen. Aufgezeichnete CS-Abklingzeiten und Zeitpunkte für CD-frei in der Angriffszeitachse.",
   "artwork": {
     "file": "Indigo-Artwork-e636d51dd8b38389be97acd0.zip",
-    "url": "https://github.com/SlowMoSlothy/Arknights-Endfield-Rotation-Tool/releases/download/indigo-v0.306.24/Indigo-Artwork-e636d51dd8b38389be97acd0.zip",
+    "url": "https://github.com/SlowMoSlothy/Arknights-Endfield-Rotation-Tool/releases/download/indigo-v0.306.25/Indigo-Artwork-e636d51dd8b38389be97acd0.zip",
     "sha256": "e636d51dd8b38389be97acd09f6781fdd3ae8fab4595c24e78d6cef561ef9387",
     "bytes": 27823394
   }
