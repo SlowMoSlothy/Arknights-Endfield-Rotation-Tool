@@ -3,14 +3,14 @@
   "app": "endfield-indigo",
   "platform": "win-x64",
   "edition": "local",
-  "version": "0.306.26",
-  "url": "https://github.com/SlowMoSlothy/Arknights-Endfield-Rotation-Tool/releases/download/indigo-v0.306.26/Endfield-Indigo-0.306.26-lokal-win-x64.exe",
-  "sha256": "a1fde2d1cc50bdd35bda77fe4ec0fd9f0f20ee6d7b2a8900b5d4820f80ba55ed",
-  "bytes": 135277429,
-  "notes": "Telemetrie für Schattenmonument: Der zur Waffe gewordene Despot, Triaggelos und Nefarith I–VIII. Event-Runs unter Echos & Events mit vollständiger vorhandener Run-Auswertung.",
+  "version": "0.306.27",
+  "url": "https://github.com/SlowMoSlothy/Arknights-Endfield-Rotation-Tool/releases/download/indigo-v0.306.27/Endfield-Indigo-0.306.27-lokal-win-x64.exe",
+  "sha256": "f2d5a20d8643500b2ffcc542e1840267053ff3f015d2a8dd37c0befa35bd8f15",
+  "bytes": 135283573,
+  "notes": "Triaggelos: eigene Phasenzeiten statt Wellenzeiten. Formwechsel aus bestätigten Spielmeldungen, laufende Phasendauer und Speicherung in neuen Event-Runs.",
   "artwork": {
     "file": "Indigo-Artwork-e636d51dd8b38389be97acd0.zip",
-    "url": "https://github.com/SlowMoSlothy/Arknights-Endfield-Rotation-Tool/releases/download/indigo-v0.306.26/Indigo-Artwork-e636d51dd8b38389be97acd0.zip",
+    "url": "https://github.com/SlowMoSlothy/Arknights-Endfield-Rotation-Tool/releases/download/indigo-v0.306.27/Indigo-Artwork-e636d51dd8b38389be97acd0.zip",
     "sha256": "e636d51dd8b38389be97acd09f6781fdd3ae8fab4595c24e78d6cef561ef9387",
     "bytes": 27823394
   }
