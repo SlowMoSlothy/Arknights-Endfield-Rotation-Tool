@@ -3,14 +3,14 @@
   "app": "endfield-indigo",
   "platform": "win-x64",
   "edition": "local",
-  "version": "0.306.29",
-  "url": "https://github.com/SlowMoSlothy/Arknights-Endfield-Rotation-Tool/releases/download/indigo-v0.306.29/Endfield-Indigo-0.306.29-lokal-win-x64.exe",
-  "sha256": "681fb06fc80f7f06e27506de74b7ae2311d4a582815dab8892f57b62ad5c318b",
-  "bytes": 135308661,
-  "notes": "Triaggelos-Angriffswarnung korrigiert: eindeutiger Buff löst auch vor vollständiger Gegnerzuordnung aus. Kurz fehlende Spielzeit setzt den Countdown nicht mehr zurück. Längere Sichtbarkeit beim erwarteten Einschlag.",
+  "version": "0.306.30",
+  "url": "https://github.com/SlowMoSlothy/Arknights-Endfield-Rotation-Tool/releases/download/indigo-v0.306.30/Endfield-Indigo-0.306.30-lokal-win-x64.exe",
+  "sha256": "f84cfd86f128e02e52bc74f8eff4c46159103fa017eeec8151e520ab4ec92f6f",
+  "bytes": 135318389,
+  "notes": "Triaggelos: Countdown ab bestätigtem Aufladebeginn (rockUI-Entfernung), 9,2 Sekunden geschätzt. Auslöser, Countdown, Treffer und UI-Anzeigeentscheidungen werden mit dem Run aufgezeichnet.",
   "artwork": {
     "file": "Indigo-Artwork-e636d51dd8b38389be97acd0.zip",
-    "url": "https://github.com/SlowMoSlothy/Arknights-Endfield-Rotation-Tool/releases/download/indigo-v0.306.29/Indigo-Artwork-e636d51dd8b38389be97acd0.zip",
+    "url": "https://github.com/SlowMoSlothy/Arknights-Endfield-Rotation-Tool/releases/download/indigo-v0.306.30/Indigo-Artwork-e636d51dd8b38389be97acd0.zip",
     "sha256": "e636d51dd8b38389be97acd09f6781fdd3ae8fab4595c24e78d6cef561ef9387",
     "bytes": 27823394
   }
