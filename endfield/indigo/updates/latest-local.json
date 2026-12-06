@@ -3,14 +3,14 @@
   "app": "endfield-indigo",
   "platform": "win-x64",
   "edition": "local",
-  "version": "0.306.27",
-  "url": "https://github.com/SlowMoSlothy/Arknights-Endfield-Rotation-Tool/releases/download/indigo-v0.306.27/Endfield-Indigo-0.306.27-lokal-win-x64.exe",
-  "sha256": "f2d5a20d8643500b2ffcc542e1840267053ff3f015d2a8dd37c0befa35bd8f15",
-  "bytes": 135283573,
-  "notes": "Triaggelos: eigene Phasenzeiten statt Wellenzeiten. Formwechsel aus bestätigten Spielmeldungen, laufende Phasendauer und Speicherung in neuen Event-Runs.",
+  "version": "0.306.28",
+  "url": "https://github.com/SlowMoSlothy/Arknights-Endfield-Rotation-Tool/releases/download/indigo-v0.306.28/Endfield-Indigo-0.306.28-lokal-win-x64.exe",
+  "sha256": "e98cd21e2f99fc8413dca815dce91b62678d4e87dd2c69df4ad972a8330edd0d",
+  "bytes": 135308149,
+  "notes": "Triaggelos-Angriffswarnung: Countdown ab drei bestätigten Buff-Stapeln, etwa acht Sekunden bis Angriff #4434. Automatisch sichtbar, verschiebbar und bei Spielpause angehalten.",
   "artwork": {
     "file": "Indigo-Artwork-e636d51dd8b38389be97acd0.zip",
-    "url": "https://github.com/SlowMoSlothy/Arknights-Endfield-Rotation-Tool/releases/download/indigo-v0.306.27/Indigo-Artwork-e636d51dd8b38389be97acd0.zip",
+    "url": "https://github.com/SlowMoSlothy/Arknights-Endfield-Rotation-Tool/releases/download/indigo-v0.306.28/Indigo-Artwork-e636d51dd8b38389be97acd0.zip",
     "sha256": "e636d51dd8b38389be97acd09f6781fdd3ae8fab4595c24e78d6cef561ef9387",
     "bytes": 27823394
   }
