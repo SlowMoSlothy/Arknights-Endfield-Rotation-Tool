@@ -3,14 +3,14 @@
   "app": "endfield-indigo",
   "platform": "win-x64",
   "edition": "local",
-  "version": "0.306.31",
-  "url": "https://github.com/SlowMoSlothy/Arknights-Endfield-Rotation-Tool/releases/download/indigo-v0.306.31/Endfield-Indigo-0.306.31-lokal-win-x64.exe",
-  "sha256": "0cdcf98f34a39c5498e924c39956a6a5571f208490e4ba9489fa44d224b168ce",
+  "version": "0.306.32",
+  "url": "https://github.com/SlowMoSlothy/Arknights-Endfield-Rotation-Tool/releases/download/indigo-v0.306.32/Endfield-Indigo-0.306.32-lokal-win-x64.exe",
+  "sha256": "14cceb7f8dc7e0c4a41450ceea87e7ed6a774b562efbe25d15a5382096062932",
   "bytes": 135318901,
-  "notes": "Triaggelos: Countdown um eine Sekunde vorgezogen (8,2 statt 9,2 Sekunden). JETZT erscheint früher; Diagnoseaufzeichnung bleibt aktiv.",
+  "notes": "Triaggelos: Angriffswarnung blendet nach einem bestätigten Treffer bereits nach 0,4 statt 2 Sekunden aus. Der um eine Sekunde vorgezogene Countdown und die Diagnoseaufzeichnung bleiben erhalten.",
   "artwork": {
     "file": "Indigo-Artwork-e636d51dd8b38389be97acd0.zip",
-    "url": "https://github.com/SlowMoSlothy/Arknights-Endfield-Rotation-Tool/releases/download/indigo-v0.306.31/Indigo-Artwork-e636d51dd8b38389be97acd0.zip",
+    "url": "https://github.com/SlowMoSlothy/Arknights-Endfield-Rotation-Tool/releases/download/indigo-v0.306.32/Indigo-Artwork-e636d51dd8b38389be97acd0.zip",
     "sha256": "e636d51dd8b38389be97acd09f6781fdd3ae8fab4595c24e78d6cef561ef9387",
     "bytes": 27823394
   }
