@@ -3,14 +3,14 @@
   "app": "endfield-indigo",
   "platform": "win-x64",
   "edition": "local",
-  "version": "0.306.35",
-  "url": "https://github.com/SlowMoSlothy/Arknights-Endfield-Rotation-Tool/releases/download/indigo-v0.306.35/Endfield-Indigo-0.306.35-lokal-win-x64.exe",
-  "sha256": "fccf45b143ff09f063be15445bee06a6db1fe917770ead1bdcb70a4b84220ce3",
-  "bytes": 135330677,
-  "notes": "Updates übernehmen den laufenden Empfänger und erhalten die Spielanmeldung. Beim vollständigen Beenden von Indigo wird auch der Empfänger gestoppt. Neue Empfängerfunktionen werden nach dem nächsten vollständigen Indigo-Start aktiv.",
+  "version": "0.306.36",
+  "url": "https://github.com/SlowMoSlothy/Arknights-Endfield-Rotation-Tool/releases/download/indigo-v0.306.36/Endfield-Indigo-0.306.36-lokal-win-x64.exe",
+  "sha256": "5ac756878f380207b9dddfab29f000aaa051144bae0dc3354467c4a40ecb2b3a",
+  "bytes": 135332725,
+  "notes": "Mi-Fu-Schild-CD nutzt gemeldete Simulationsticks statt Kampfzeit. Verhindert vorzeitige Freigabe bei Zeitlupe; kampfunfähige Operatoren erhalten keine grüne Freigabe. Alte Empfänger melden eine unbestätigte Zeitbasis.",
   "artwork": {
     "file": "Indigo-Artwork-e636d51dd8b38389be97acd0.zip",
-    "url": "https://github.com/SlowMoSlothy/Arknights-Endfield-Rotation-Tool/releases/download/indigo-v0.306.35/Indigo-Artwork-e636d51dd8b38389be97acd0.zip",
+    "url": "https://github.com/SlowMoSlothy/Arknights-Endfield-Rotation-Tool/releases/download/indigo-v0.306.36/Indigo-Artwork-e636d51dd8b38389be97acd0.zip",
     "sha256": "e636d51dd8b38389be97acd09f6781fdd3ae8fab4595c24e78d6cef561ef9387",
     "bytes": 27823394
   }
