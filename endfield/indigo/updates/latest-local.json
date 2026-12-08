@@ -3,14 +3,14 @@
   "app": "endfield-indigo",
   "platform": "win-x64",
   "edition": "local",
-  "version": "0.306.36",
-  "url": "https://github.com/SlowMoSlothy/Arknights-Endfield-Rotation-Tool/releases/download/indigo-v0.306.36/Endfield-Indigo-0.306.36-lokal-win-x64.exe",
-  "sha256": "5ac756878f380207b9dddfab29f000aaa051144bae0dc3354467c4a40ecb2b3a",
+  "version": "0.306.37",
+  "url": "https://github.com/SlowMoSlothy/Arknights-Endfield-Rotation-Tool/releases/download/indigo-v0.306.37/Endfield-Indigo-0.306.37-lokal-win-x64.exe",
+  "sha256": "48ed064425b945886600370e1a863532dfa16457b0dc9d74b444929d0a14a13d",
   "bytes": 135332725,
-  "notes": "Mi-Fu-Schild-CD nutzt gemeldete Simulationsticks statt Kampfzeit. Verhindert vorzeitige Freigabe bei Zeitlupe; kampfunfähige Operatoren erhalten keine grüne Freigabe. Alte Empfänger melden eine unbestätigte Zeitbasis.",
+  "notes": "Dauerhafte Schild-Warnmeldung entfernt. Laufende Empfänger zeigen wieder den Countdown; alte Zeitbasis bleibt klar als Schätzung markiert. Neue Empfänger nutzen weiterhin die korrigierten Spielticks.",
   "artwork": {
     "file": "Indigo-Artwork-e636d51dd8b38389be97acd0.zip",
-    "url": "https://github.com/SlowMoSlothy/Arknights-Endfield-Rotation-Tool/releases/download/indigo-v0.306.36/Indigo-Artwork-e636d51dd8b38389be97acd0.zip",
+    "url": "https://github.com/SlowMoSlothy/Arknights-Endfield-Rotation-Tool/releases/download/indigo-v0.306.37/Indigo-Artwork-e636d51dd8b38389be97acd0.zip",
     "sha256": "e636d51dd8b38389be97acd09f6781fdd3ae8fab4595c24e78d6cef561ef9387",
     "bytes": 27823394
   }
