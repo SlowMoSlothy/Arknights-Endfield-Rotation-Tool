@@ -3,14 +3,14 @@
   "app": "endfield-indigo",
   "platform": "win-x64",
   "edition": "local",
-  "version": "0.306.32",
-  "url": "https://github.com/SlowMoSlothy/Arknights-Endfield-Rotation-Tool/releases/download/indigo-v0.306.32/Endfield-Indigo-0.306.32-lokal-win-x64.exe",
-  "sha256": "14cceb7f8dc7e0c4a41450ceea87e7ed6a774b562efbe25d15a5382096062932",
-  "bytes": 135318901,
-  "notes": "Triaggelos: Angriffswarnung blendet nach einem bestätigten Treffer bereits nach 0,4 statt 2 Sekunden aus. Der um eine Sekunde vorgezogene Countdown und die Diagnoseaufzeichnung bleiben erhalten.",
+  "version": "0.306.33",
+  "url": "https://github.com/SlowMoSlothy/Arknights-Endfield-Rotation-Tool/releases/download/indigo-v0.306.33/Endfield-Indigo-0.306.33-lokal-win-x64.exe",
+  "sha256": "01ddc3cf2033eabe2d3971c4eb48bc4ed3dbdc1306f237b0f214237ee16f50c5",
+  "bytes": 135328629,
+  "notes": "Neues Mi-Fu-Schild-Overlay: Countdown für Wachsamer Zorn ab bestätigter Auslösung. 60 Sekunden für P0–P2, 45 Sekunden ab nativ bestätigtem P3; Kombo-CD zusätzlich sichtbar.",
   "artwork": {
     "file": "Indigo-Artwork-e636d51dd8b38389be97acd0.zip",
-    "url": "https://github.com/SlowMoSlothy/Arknights-Endfield-Rotation-Tool/releases/download/indigo-v0.306.32/Indigo-Artwork-e636d51dd8b38389be97acd0.zip",
+    "url": "https://github.com/SlowMoSlothy/Arknights-Endfield-Rotation-Tool/releases/download/indigo-v0.306.33/Indigo-Artwork-e636d51dd8b38389be97acd0.zip",
     "sha256": "e636d51dd8b38389be97acd09f6781fdd3ae8fab4595c24e78d6cef561ef9387",
     "bytes": 27823394
   }
