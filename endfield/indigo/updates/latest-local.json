@@ -3,14 +3,14 @@
   "app": "endfield-indigo",
   "platform": "win-x64",
   "edition": "local",
-  "version": "0.306.33",
-  "url": "https://github.com/SlowMoSlothy/Arknights-Endfield-Rotation-Tool/releases/download/indigo-v0.306.33/Endfield-Indigo-0.306.33-lokal-win-x64.exe",
-  "sha256": "01ddc3cf2033eabe2d3971c4eb48bc4ed3dbdc1306f237b0f214237ee16f50c5",
-  "bytes": 135328629,
-  "notes": "Neues Mi-Fu-Schild-Overlay: Countdown für Wachsamer Zorn ab bestätigter Auslösung. 60 Sekunden für P0–P2, 45 Sekunden ab nativ bestätigtem P3; Kombo-CD zusätzlich sichtbar.",
+  "version": "0.306.34",
+  "url": "https://github.com/SlowMoSlothy/Arknights-Endfield-Rotation-Tool/releases/download/indigo-v0.306.34/Endfield-Indigo-0.306.34-lokal-win-x64.exe",
+  "sha256": "437a51f64ab96a2916f4dbf2d35fd100c48bcfb918248573373a1f767f4ca85b",
+  "bytes": 135330165,
+  "notes": "Mi-Fu-Schild-Overlay zeigt zusätzlich die verbleibende aktive Schilddauer. Bestätigtes Entfernen, Deaktivierung und Verbrauch beenden die Aktiv-Anzeige; Talent- und Kombo-CD bleiben separat sichtbar.",
   "artwork": {
     "file": "Indigo-Artwork-e636d51dd8b38389be97acd0.zip",
-    "url": "https://github.com/SlowMoSlothy/Arknights-Endfield-Rotation-Tool/releases/download/indigo-v0.306.33/Indigo-Artwork-e636d51dd8b38389be97acd0.zip",
+    "url": "https://github.com/SlowMoSlothy/Arknights-Endfield-Rotation-Tool/releases/download/indigo-v0.306.34/Indigo-Artwork-e636d51dd8b38389be97acd0.zip",
     "sha256": "e636d51dd8b38389be97acd09f6781fdd3ae8fab4595c24e78d6cef561ef9387",
     "bytes": 27823394
   }
