@@ -3,14 +3,14 @@
   "app": "endfield-indigo",
   "platform": "win-x64",
   "edition": "local",
-  "version": "0.306.40",
-  "url": "https://github.com/SlowMoSlothy/Arknights-Endfield-Rotation-Tool/releases/download/indigo-v0.306.40/Endfield-Indigo-0.306.40-lokal-win-x64.exe",
-  "sha256": "ecd66fbb9dddc1c545b7e5ebe5135e22f4960c11b108e786549840725b64cd8f",
-  "bytes": 135382901,
-  "notes": "Empfänger-Auswertung kann bei laufender Spielverbindung aktualisiert werden. Netzwerkempfang und Anmeldung bleiben bestehen; bei fehlgeschlagener Prüfung läuft die bisherige Auswertung weiter. Ältere Empfänger benötigen einmal einen vollständigen Indigo-Start.",
+  "version": "0.306.42",
+  "url": "https://github.com/SlowMoSlothy/Arknights-Endfield-Rotation-Tool/releases/download/indigo-v0.306.42/Endfield-Indigo-0.306.42-lokal-win-x64.exe",
+  "sha256": "1961cdb2254e20e8d90a0cb7f4cac5849c990bde2a0275693fceac292771ecba",
+  "bytes": 135443317,
+  "notes": "Automatische NVIDIA-Event-Aufnahmen ohne Tastenkürzel: Start beim Betreten, verworfene Videos bei Kampfneustarts in den Papierkorb, abgeschlossene Aufnahmen behalten. Desktopaufzeichnung muss ausgeschaltet sein; Indigo-Overlays werden über Windows vom Capture ausgeschlossen. Neuer Reiter Video mit Status und Aufnahmeordner. Direkte NVIDIA-MCP-Verbindung über HTTP oder die installierte NVIDIA-Bridge; manuelle Aufnahmen werden nicht übernommen.",
   "artwork": {
     "file": "Indigo-Artwork-e636d51dd8b38389be97acd0.zip",
-    "url": "https://github.com/SlowMoSlothy/Arknights-Endfield-Rotation-Tool/releases/download/indigo-v0.306.40/Indigo-Artwork-e636d51dd8b38389be97acd0.zip",
+    "url": "https://github.com/SlowMoSlothy/Arknights-Endfield-Rotation-Tool/releases/download/indigo-v0.306.42/Indigo-Artwork-e636d51dd8b38389be97acd0.zip",
     "sha256": "e636d51dd8b38389be97acd09f6781fdd3ae8fab4595c24e78d6cef561ef9387",
     "bytes": 27823394
   }
