@@ -3,14 +3,14 @@
   "app": "endfield-indigo",
   "platform": "win-x64",
   "edition": "local",
-  "version": "0.306.38",
-  "url": "https://github.com/SlowMoSlothy/Arknights-Endfield-Rotation-Tool/releases/download/indigo-v0.306.38/Endfield-Indigo-0.306.38-lokal-win-x64.exe",
-  "sha256": "6258be43aceb915bf72e2a6aa2c02a721eb6c474c3fb1063b3b7f8c93027a2bb",
-  "bytes": 135333749,
-  "notes": "Run-Telemetrie zeichnet gemeldete Ultimate-Energie pro Operator mit Zeitpunkt und bekannter Energieschwelle auf. Nur Spielmeldungen, keine geschätzte Aufladung.",
+  "version": "0.306.39",
+  "url": "https://github.com/SlowMoSlothy/Arknights-Endfield-Rotation-Tool/releases/download/indigo-v0.306.39/Endfield-Indigo-0.306.39-lokal-win-x64.exe",
+  "sha256": "ca85c5ba69f30c2cd6fa7aa0937dafb8febe758073cc35dbd0d8c7e1d94a9613",
+  "bytes": 135375221,
+  "notes": "Startübersicht mit schmalem, dunklem Scrollbalken und abgerundetem Griff; dezente mintfarbene Hervorhebung beim Bedienen statt heller Windows-Pfeilflächen.",
   "artwork": {
     "file": "Indigo-Artwork-e636d51dd8b38389be97acd0.zip",
-    "url": "https://github.com/SlowMoSlothy/Arknights-Endfield-Rotation-Tool/releases/download/indigo-v0.306.38/Indigo-Artwork-e636d51dd8b38389be97acd0.zip",
+    "url": "https://github.com/SlowMoSlothy/Arknights-Endfield-Rotation-Tool/releases/download/indigo-v0.306.39/Indigo-Artwork-e636d51dd8b38389be97acd0.zip",
     "sha256": "e636d51dd8b38389be97acd09f6781fdd3ae8fab4595c24e78d6cef561ef9387",
     "bytes": 27823394
   }
