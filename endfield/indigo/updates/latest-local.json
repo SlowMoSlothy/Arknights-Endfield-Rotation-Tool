@@ -3,14 +3,14 @@
   "app": "endfield-indigo",
   "platform": "win-x64",
   "edition": "local",
-  "version": "0.306.47",
-  "url": "https://github.com/SlowMoSlothy/Arknights-Endfield-Rotation-Tool/releases/download/indigo-v0.306.47/Endfield-Indigo-0.306.47-lokal-win-x64.exe",
-  "sha256": "78bb2a8e96c9d877e5c1392b9324d005069cec82e4bdc2c3476dbadf6446b673",
+  "version": "0.306.48",
+  "url": "https://github.com/SlowMoSlothy/Arknights-Endfield-Rotation-Tool/releases/download/indigo-v0.306.48/Endfield-Indigo-0.306.48-lokal-win-x64.exe",
+  "sha256": "ab82d60842885db1ce4d9d425e518d18492a5a27286a3735195583394df1040a",
   "bytes": 135474037,
-  "notes": "Triaggelos zeigt Zeitdifferenzen bereits während der laufenden Phase beim gleichen Boss-LP-Anteil. Dazu Phasen-DPS mit Differenz zur passenden Referenz. P1 startet mit dem bestätigten Kampfbeginn und wartet nicht mehr auf die erste Formmeldung. Bestehende Archive werden auf denselben P1-Start bezogen; fehlende oder veraltete Messwerte bleiben offen.",
+  "notes": "Triaggelos-Zeit- und DPS-Differenzen bleiben beim Teamwechsel sichtbar. Die beste passende Phase wird unabhängig vom Team verglichen; Boss, Schwierigkeit, Spielstand und Phasenfolge müssen weiterhin passen. DPS abgeschlossener Phasen und archivierte Schadenswerte bleiben auch nach einem Teamwechsel erhalten.",
   "artwork": {
     "file": "Indigo-Artwork-e636d51dd8b38389be97acd0.zip",
-    "url": "https://github.com/SlowMoSlothy/Arknights-Endfield-Rotation-Tool/releases/download/indigo-v0.306.47/Indigo-Artwork-e636d51dd8b38389be97acd0.zip",
+    "url": "https://github.com/SlowMoSlothy/Arknights-Endfield-Rotation-Tool/releases/download/indigo-v0.306.48/Indigo-Artwork-e636d51dd8b38389be97acd0.zip",
     "sha256": "e636d51dd8b38389be97acd09f6781fdd3ae8fab4595c24e78d6cef561ef9387",
     "bytes": 27823394
   }
