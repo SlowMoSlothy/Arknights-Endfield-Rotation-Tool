@@ -3,14 +3,14 @@
   "app": "endfield-indigo",
   "platform": "win-x64",
   "edition": "local",
-  "version": "0.306.46",
-  "url": "https://github.com/SlowMoSlothy/Arknights-Endfield-Rotation-Tool/releases/download/indigo-v0.306.46/Endfield-Indigo-0.306.46-lokal-win-x64.exe",
-  "sha256": "460c8f593336a3cd0e8a589a24c8ed866e21879b16daa06ae53781e0e075dc5f",
-  "bytes": 135459189,
-  "notes": "Triaggelos-Zeitenoverlay zeigt Phasendifferenzen zu den besten erfassten passenden Phasen. Vergleich nach Spielstand, Boss, Schwierigkeit, Team und Formfolge; bestehende Telemetriearchive werden genutzt. Ohne passende Referenz bleibt die Differenz offen.",
+  "version": "0.306.47",
+  "url": "https://github.com/SlowMoSlothy/Arknights-Endfield-Rotation-Tool/releases/download/indigo-v0.306.47/Endfield-Indigo-0.306.47-lokal-win-x64.exe",
+  "sha256": "78bb2a8e96c9d877e5c1392b9324d005069cec82e4bdc2c3476dbadf6446b673",
+  "bytes": 135474037,
+  "notes": "Triaggelos zeigt Zeitdifferenzen bereits während der laufenden Phase beim gleichen Boss-LP-Anteil. Dazu Phasen-DPS mit Differenz zur passenden Referenz. P1 startet mit dem bestätigten Kampfbeginn und wartet nicht mehr auf die erste Formmeldung. Bestehende Archive werden auf denselben P1-Start bezogen; fehlende oder veraltete Messwerte bleiben offen.",
   "artwork": {
     "file": "Indigo-Artwork-e636d51dd8b38389be97acd0.zip",
-    "url": "https://github.com/SlowMoSlothy/Arknights-Endfield-Rotation-Tool/releases/download/indigo-v0.306.46/Indigo-Artwork-e636d51dd8b38389be97acd0.zip",
+    "url": "https://github.com/SlowMoSlothy/Arknights-Endfield-Rotation-Tool/releases/download/indigo-v0.306.47/Indigo-Artwork-e636d51dd8b38389be97acd0.zip",
     "sha256": "e636d51dd8b38389be97acd09f6781fdd3ae8fab4595c24e78d6cef561ef9387",
     "bytes": 27823394
   }
