@@ -3,14 +3,14 @@
   "app": "endfield-indigo",
   "platform": "win-x64",
   "edition": "local",
-  "version": "0.306.44",
-  "url": "https://github.com/SlowMoSlothy/Arknights-Endfield-Rotation-Tool/releases/download/indigo-v0.306.44/Endfield-Indigo-0.306.44-lokal-win-x64.exe",
-  "sha256": "0f7d36b36ca7435b659f5dc63006e823599fe1053c4fdd1a919145fb0c2c519f",
+  "version": "0.306.45",
+  "url": "https://github.com/SlowMoSlothy/Arknights-Endfield-Rotation-Tool/releases/download/indigo-v0.306.45/Endfield-Indigo-0.306.45-lokal-win-x64.exe",
+  "sha256": "ceaad3478af76b622639621d7f55635f7f3bd91cb3c27489739e0255eb791760",
   "bytes": 135450485,
-  "notes": "NVIDIA-Aufnahmen bei Run-Neustarts korrigiert: Weniger Statusabfragen und automatische Wartezeit bei NVIDIA-Aufruflimits, ohne die Zuordnung zur eigenen Aufnahme zu verlieren. Danach verworfenen Clip stoppen, in den Papierkorb verschieben und beim neuen Run neu aufnehmen. Ordnerauswahl entfernt; verwendet immer den NVIDIA-Standardordner für Endfield und ignoriert alte Ordnerangaben. Host-Protokoll 15 bleibt erhalten.",
+  "notes": "Weniger verzögerte NVIDIA-Aufnahmestarts: Die bestehende Verbindung und Werkzeugerkennung bleiben zwischen Runs erhalten. Keine zusätzliche Desktop-Abfrage unmittelbar nach dem Start, laufende Kontrolle alle 30 Sekunden. Weniger Aufrufe bei schnellen Neustarts; vorgegebene NVIDIA-Wartezeiten werden weiterhin eingehalten. Run-Neustart verwirft den zugeordneten Clip, Ordnerauswahl bleibt entfernt, Host-Protokoll 15 unverändert.",
   "artwork": {
     "file": "Indigo-Artwork-e636d51dd8b38389be97acd0.zip",
-    "url": "https://github.com/SlowMoSlothy/Arknights-Endfield-Rotation-Tool/releases/download/indigo-v0.306.44/Indigo-Artwork-e636d51dd8b38389be97acd0.zip",
+    "url": "https://github.com/SlowMoSlothy/Arknights-Endfield-Rotation-Tool/releases/download/indigo-v0.306.45/Indigo-Artwork-e636d51dd8b38389be97acd0.zip",
     "sha256": "e636d51dd8b38389be97acd09f6781fdd3ae8fab4595c24e78d6cef561ef9387",
     "bytes": 27823394
   }
