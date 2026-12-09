@@ -3,14 +3,14 @@
   "app": "endfield-indigo",
   "platform": "win-x64",
   "edition": "local",
-  "version": "0.306.45",
-  "url": "https://github.com/SlowMoSlothy/Arknights-Endfield-Rotation-Tool/releases/download/indigo-v0.306.45/Endfield-Indigo-0.306.45-lokal-win-x64.exe",
-  "sha256": "ceaad3478af76b622639621d7f55635f7f3bd91cb3c27489739e0255eb791760",
-  "bytes": 135450485,
-  "notes": "Weniger verzögerte NVIDIA-Aufnahmestarts: Die bestehende Verbindung und Werkzeugerkennung bleiben zwischen Runs erhalten. Keine zusätzliche Desktop-Abfrage unmittelbar nach dem Start, laufende Kontrolle alle 30 Sekunden. Weniger Aufrufe bei schnellen Neustarts; vorgegebene NVIDIA-Wartezeiten werden weiterhin eingehalten. Run-Neustart verwirft den zugeordneten Clip, Ordnerauswahl bleibt entfernt, Host-Protokoll 15 unverändert.",
+  "version": "0.306.46",
+  "url": "https://github.com/SlowMoSlothy/Arknights-Endfield-Rotation-Tool/releases/download/indigo-v0.306.46/Endfield-Indigo-0.306.46-lokal-win-x64.exe",
+  "sha256": "460c8f593336a3cd0e8a589a24c8ed866e21879b16daa06ae53781e0e075dc5f",
+  "bytes": 135459189,
+  "notes": "Triaggelos-Zeitenoverlay zeigt Phasendifferenzen zu den besten erfassten passenden Phasen. Vergleich nach Spielstand, Boss, Schwierigkeit, Team und Formfolge; bestehende Telemetriearchive werden genutzt. Ohne passende Referenz bleibt die Differenz offen.",
   "artwork": {
     "file": "Indigo-Artwork-e636d51dd8b38389be97acd0.zip",
-    "url": "https://github.com/SlowMoSlothy/Arknights-Endfield-Rotation-Tool/releases/download/indigo-v0.306.45/Indigo-Artwork-e636d51dd8b38389be97acd0.zip",
+    "url": "https://github.com/SlowMoSlothy/Arknights-Endfield-Rotation-Tool/releases/download/indigo-v0.306.46/Indigo-Artwork-e636d51dd8b38389be97acd0.zip",
     "sha256": "e636d51dd8b38389be97acd09f6781fdd3ae8fab4595c24e78d6cef561ef9387",
     "bytes": 27823394
   }
