@@ -3,14 +3,14 @@
   "app": "endfield-indigo",
   "platform": "win-x64",
   "edition": "local",
-  "version": "0.306.48",
-  "url": "https://github.com/SlowMoSlothy/Arknights-Endfield-Rotation-Tool/releases/download/indigo-v0.306.48/Endfield-Indigo-0.306.48-lokal-win-x64.exe",
-  "sha256": "ab82d60842885db1ce4d9d425e518d18492a5a27286a3735195583394df1040a",
-  "bytes": 135474037,
-  "notes": "Triaggelos-Zeit- und DPS-Differenzen bleiben beim Teamwechsel sichtbar. Die beste passende Phase wird unabhängig vom Team verglichen; Boss, Schwierigkeit, Spielstand und Phasenfolge müssen weiterhin passen. DPS abgeschlossener Phasen und archivierte Schadenswerte bleiben auch nach einem Teamwechsel erhalten.",
+  "version": "0.306.49",
+  "url": "https://github.com/SlowMoSlothy/Arknights-Endfield-Rotation-Tool/releases/download/indigo-v0.306.49/Endfield-Indigo-0.306.49-lokal-win-x64.exe",
+  "sha256": "9b144e848e4df2487779dbf3ce2b4bcd9946495646cf279f3644ba31e3298148",
+  "bytes": 135475573,
+  "notes": "Neue gespeicherte Checkbox im Video-Tab: Videos bei Run-Neustart behalten (nicht löschen). Mit Haken wird auch die Aufnahme eines abgebrochenen Versuchs abgeschlossen und im NVIDIA-Ordner behalten, bevor der nächste Run eine neue Aufnahme erhält. Ohne Haken bleibt das bisherige Verhalten: verworfene Versuche wandern in den Papierkorb. Die Auswahl ist auch während einer Aufnahme änderbar und gilt ab dem nächsten Run-Neustart. Host-Protokoll 15 bleibt erhalten.",
   "artwork": {
     "file": "Indigo-Artwork-e636d51dd8b38389be97acd0.zip",
-    "url": "https://github.com/SlowMoSlothy/Arknights-Endfield-Rotation-Tool/releases/download/indigo-v0.306.48/Indigo-Artwork-e636d51dd8b38389be97acd0.zip",
+    "url": "https://github.com/SlowMoSlothy/Arknights-Endfield-Rotation-Tool/releases/download/indigo-v0.306.49/Indigo-Artwork-e636d51dd8b38389be97acd0.zip",
     "sha256": "e636d51dd8b38389be97acd09f6781fdd3ae8fab4595c24e78d6cef561ef9387",
     "bytes": 27823394
   }
