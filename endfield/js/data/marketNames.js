@@ -17,6 +17,7 @@ export const marketNames = {
   "domainshop_goods_rand_map02_11": "Xiranite Bridge [pkg]",
   "domainshop_goods_rand_map02_12": "Marker Stone Lock [pkg]",
   "domainshop_goods_rand_map02_13": "Chubby Lung Blimp [pkg]",
+  "domainshop_goods_rand_map02_14": "Tianshi Pillar Cores [pkg]",
   "domainshop_goods_rand_map02_2": "Eureka Anti-smog Tincture [pkg]",
   "domainshop_goods_rand_map02_3": "Nymphsprout [pkg]",
   "domainshop_goods_rand_map02_4": "Wuxia Movies [pkg]",
