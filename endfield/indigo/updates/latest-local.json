@@ -3,14 +3,14 @@
   "app": "endfield-indigo",
   "platform": "win-x64",
   "edition": "local",
-  "version": "0.306.50",
-  "url": "https://github.com/SlowMoSlothy/Arknights-Endfield-Rotation-Tool/releases/download/indigo-v0.306.50/Endfield-Indigo-0.306.50-lokal-win-x64.exe",
-  "sha256": "580739a9cba9c1b79be3774c8d9187471c5399a93a7f119d15f9bbda38861060",
-  "bytes": 135476597,
-  "notes": "Behebt fehlende Wellen- und Diff-Anzeigen nach einem Versuchsneustart: bestätigte Gegneridentitäten bleiben innerhalb desselben Dungeons erhalten, während Wellenzeiten, Todesmeldungen und Versuchsdaten zurückgesetzt werden. Beim Dungeonwechsel wird die Zuordnung geleert. DPS-Referenzen abgeschlossener Wellen werden auch aus früheren Samples eines später abgebrochenen Laufs wiederhergestellt. Host-Protokoll 15 bleibt erhalten.",
+  "version": "0.306.51",
+  "url": "https://github.com/SlowMoSlothy/Arknights-Endfield-Rotation-Tool/releases/download/indigo-v0.306.51/Endfield-Indigo-0.306.51-lokal-win-x64.exe",
+  "sha256": "f6d97c15e9a0e3140f62919bf59806e66c4832268f4e24087b205ab63b0f541d",
+  "bytes": 135477621,
+  "notes": "Ergänzt die fehlende Wellenzuordnung bei einer bestehenden Spielverbindung ohne Gegnerliste: bestätigte Event-Angriffe identifizieren Nefarith-/Triaggelos-Instanzen. Bereits erfasste Teamtreffer werden mit ihrer ursprünglichen Spielzeit zugeordnet. Damit bleiben die bisherigen Gegneraufstellungen und Zeit-/DPS-Referenzen vergleichbar. Unbestätigte oder generische Angriffe erzeugen keine Event-Identität. Verwendet die bestätigte lokale Teamzusammenstellung. Host-Protokoll 15 bleibt erhalten.",
   "artwork": {
     "file": "Indigo-Artwork-e636d51dd8b38389be97acd0.zip",
-    "url": "https://github.com/SlowMoSlothy/Arknights-Endfield-Rotation-Tool/releases/download/indigo-v0.306.50/Indigo-Artwork-e636d51dd8b38389be97acd0.zip",
+    "url": "https://github.com/SlowMoSlothy/Arknights-Endfield-Rotation-Tool/releases/download/indigo-v0.306.51/Indigo-Artwork-e636d51dd8b38389be97acd0.zip",
     "sha256": "e636d51dd8b38389be97acd09f6781fdd3ae8fab4595c24e78d6cef561ef9387",
     "bytes": 27823394
   }
