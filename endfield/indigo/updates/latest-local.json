@@ -3,14 +3,14 @@
   "app": "endfield-indigo",
   "platform": "win-x64",
   "edition": "local",
-  "version": "0.306.49",
-  "url": "https://github.com/SlowMoSlothy/Arknights-Endfield-Rotation-Tool/releases/download/indigo-v0.306.49/Endfield-Indigo-0.306.49-lokal-win-x64.exe",
-  "sha256": "9b144e848e4df2487779dbf3ce2b4bcd9946495646cf279f3644ba31e3298148",
-  "bytes": 135475573,
-  "notes": "Neue gespeicherte Checkbox im Video-Tab: Videos bei Run-Neustart behalten (nicht löschen). Mit Haken wird auch die Aufnahme eines abgebrochenen Versuchs abgeschlossen und im NVIDIA-Ordner behalten, bevor der nächste Run eine neue Aufnahme erhält. Ohne Haken bleibt das bisherige Verhalten: verworfene Versuche wandern in den Papierkorb. Die Auswahl ist auch während einer Aufnahme änderbar und gilt ab dem nächsten Run-Neustart. Host-Protokoll 15 bleibt erhalten.",
+  "version": "0.306.50",
+  "url": "https://github.com/SlowMoSlothy/Arknights-Endfield-Rotation-Tool/releases/download/indigo-v0.306.50/Endfield-Indigo-0.306.50-lokal-win-x64.exe",
+  "sha256": "580739a9cba9c1b79be3774c8d9187471c5399a93a7f119d15f9bbda38861060",
+  "bytes": 135476597,
+  "notes": "Behebt fehlende Wellen- und Diff-Anzeigen nach einem Versuchsneustart: bestätigte Gegneridentitäten bleiben innerhalb desselben Dungeons erhalten, während Wellenzeiten, Todesmeldungen und Versuchsdaten zurückgesetzt werden. Beim Dungeonwechsel wird die Zuordnung geleert. DPS-Referenzen abgeschlossener Wellen werden auch aus früheren Samples eines später abgebrochenen Laufs wiederhergestellt. Host-Protokoll 15 bleibt erhalten.",
   "artwork": {
     "file": "Indigo-Artwork-e636d51dd8b38389be97acd0.zip",
-    "url": "https://github.com/SlowMoSlothy/Arknights-Endfield-Rotation-Tool/releases/download/indigo-v0.306.49/Indigo-Artwork-e636d51dd8b38389be97acd0.zip",
+    "url": "https://github.com/SlowMoSlothy/Arknights-Endfield-Rotation-Tool/releases/download/indigo-v0.306.50/Indigo-Artwork-e636d51dd8b38389be97acd0.zip",
     "sha256": "e636d51dd8b38389be97acd09f6781fdd3ae8fab4595c24e78d6cef561ef9387",
     "bytes": 27823394
   }
