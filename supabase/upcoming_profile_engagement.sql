@@ -21,7 +21,7 @@ as $$
         ) or exists (
             select 1 from (values
                 ('warfarin', 'Warfarin'),
-                ('signal-prelink-02', 'Unrevealed Operator 1'),
+                ('signal-prelink-02', 'Namtch'),
                 ('m3', 'M3'),
                 ('signal-prelink-03-background', 'Unrevealed Operator 2'),
                 ('signal-prelink-04', 'Unrevealed Operator 3'),

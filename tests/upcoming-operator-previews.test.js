@@ -10,7 +10,7 @@ test('the official nine cards cover ten figures without inventing combat classif
   assert.equal(upcomingOperatorPreviews.length, 10);
   assert.equal(new Set(upcomingOperatorPreviews.map(row => row.icon_path)).size, 10);
   assert.equal(new Set(upcomingOperatorPreviews.map(row => row.raw_data.teaserPath)).size, 9);
-  assert.equal(upcomingOperatorPreviews.filter(row => row.name.startsWith('Unrevealed Operator')).length, 8);
+  assert.equal(upcomingOperatorPreviews.filter(row => row.name.startsWith('Unrevealed Operator')).length, 7);
   for (const row of upcomingOperatorPreviews) {
     assert.equal(row.star, null);
     assert.equal(row.weapon_type, null);
@@ -75,4 +75,14 @@ test('the atomic generator includes previews in search and sitemap while keeping
     }
     assert.match(fs.readFileSync(path.join(outputDir, real.slug, 'index.html'), 'utf8'), /leader=test-operator/);
   } finally { fs.rmSync(temp, { recursive: true, force: true }); }
+});
+
+test('Namtch retains the card 2 URL and engagement identity', () => {
+  const row = upcomingOperatorPreviews.find(row => row.slug === 'signal-prelink-02');
+  assert.equal(row.name, 'Namtch');
+  assert.equal(row.display_name, 'Namtch');
+  assert.equal(row.id, 'preview:signal-prelink-02');
+  assert.match(createIndexPage([row]), /data-name="namtch"/);
+  assert.match(createUpcomingOperatorPage(row, { styles: baseStyles(), header: siteHeader() }), /<h1>Namtch<\/h1>/);
+  assert.ok(!selectUpcomingPreviews([{ slug: 'namtch', name: 'Namtch' }]).some(row => row.slug === 'signal-prelink-02'));
 });
