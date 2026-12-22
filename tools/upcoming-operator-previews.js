@@ -105,12 +105,12 @@ export function previewPortraitStyle(row) {
   return `--preview-scale:${scale};--preview-origin-x:${originX}%;--preview-origin-y:${originY}%;--preview-offset-y:${offsetY}%`;
 }
 
-export function upcomingIndexCard(row) {
+export function upcomingIndexCard(row, classificationChips) {
   const gameplay = row.raw_data.earlyGameplay;
   return `<a class="operator-tile upcoming-tile" href="${pagePath(row)}" data-added="${Date.parse(row.created_at)}" data-name="${escape(row.name.toLowerCase())}" data-class="unannounced" data-element="unannounced" data-rarity="0" data-order="${row.sort_order}">
     <span class="tile-avatar-frame upcoming-portrait" style="${previewPortraitStyle(row)}"><img class="preview-avatar" src="${imagePath(row)}" alt="${escape(row.display_name || row.name)} — portrait from the official teaser" loading="lazy" width="1254" height="1254"></span>
     <div class="tile-body"><span class="tile-stars preview-badge">Upcoming · Preview</span><h2>${escape(row.display_name || row.name)}</h2>
-    <div class="tile-chips">${gameplay ? `<span class="tile-chip">Gameplay preview</span><span class="tile-chip">${escape(gameplay.reported.Class)} · ${escape(gameplay.reported.Element)} (reported)</span>` : '<span class="tile-chip">Details not announced</span>'}</div><p class="preview-tile-note">Version 2.0 and beyond · Release date TBA</p>${profileEngagementSummaryMarkup("operator", row.id)}</div>
+    <div class="tile-chips">${gameplay ? classificationChips(gameplay.reported.Class, gameplay.reported.Element) : '<span class="tile-chip">Details not announced</span>'}</div><p class="preview-tile-note">${gameplay ? 'Class/element unconfirmed · Release date TBA' : 'Version 2.0 and beyond · Release date TBA'}</p>${profileEngagementSummaryMarkup("operator", row.id)}</div>
   </a>`;
 }
 

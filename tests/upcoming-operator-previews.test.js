@@ -106,7 +106,14 @@ test('early gameplay previews link the correct creator chapters without promotin
     assert.doesNotMatch(html, /leader=/);
   }
   const index = createIndexPage(upcomingOperatorPreviews);
-  assert.match(index, /Striker · Heat \(reported\)/);
-  assert.match(index, /Vanguard · Electric \(reported\)/);
-  assert.equal((index.match(/>Gameplay preview<\/span>/g) || []).length, 2);
+  for (const [slug, className, element] of [['warfarin', 'striker', 'heat'], ['signal-prelink-02', 'vanguard', 'electric']]) {
+    const card = index.match(new RegExp('<a class="operator-tile upcoming-tile" href="/endfield/operators/' + slug + '/"[\\s\\S]*?</a>'))?.[0];
+    assert.ok(card);
+    assert.ok(card.includes('tile-class-chip"><img src="/endfield/assets/ui/classes/' + className + '.webp"'));
+    assert.ok(card.includes('tile-element-chip element-' + element + '"><img src="/endfield/assets/ui/elements/' + element + '.webp"'));
+    assert.ok(card.includes('Class/element unconfirmed · Release date TBA'));
+    assert.ok(card.includes('data-class="unannounced" data-element="unannounced"'));
+    assert.doesNotMatch(card, />Gameplay preview<\/span>/);
+  }
+  assert.match(index, /\.upcoming-tile \.tile-chips\{flex-wrap:wrap\}/);
 });
