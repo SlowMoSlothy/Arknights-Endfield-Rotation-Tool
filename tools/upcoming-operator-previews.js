@@ -5,7 +5,7 @@ export const TEASER_VIDEO = 'https://www.youtube.com/watch?v=5-m2XEedNlU';
 export const TEASER_ANNOUNCED_AT = '2026-11-21T11:30:00Z';
 const entries = [
   ['warfarin', 'Warfarin', 1, [610, 0, 350], 'Introduced as the leader of Rhodes Island. Her playable details have not been announced.'],
-  ['signal-prelink-02', 'Unrevealed Operator 1', 2, [420, 0, 340], 'The golden-haired operator wearing a yellow hat in teaser card 2. The official name has not been announced.'],
+  ['signal-prelink-02', 'Namtch', 2, [420, 0, 340], 'The golden-haired operator wearing a yellow hat in teaser card 2, currently known as Namtch. Playable details and release date have not been announced.'],
   ['m3', 'M3', 3, [440, 50, 340], 'M3 returns with a new appearance, shown in the foreground of teaser card 3. Her playable details have not been announced.'],
   ['signal-prelink-03-background', 'Unrevealed Operator 2', 3, [740, 0, 260], 'The silver-haired figure behind M3 in teaser card 3. The official name and playable details have not been announced.'],
   ['signal-prelink-04', 'Unrevealed Operator 3', 4, [450, 0, 350], 'The pink-haired operator in teaser card 4. The official name has not been announced.'],
