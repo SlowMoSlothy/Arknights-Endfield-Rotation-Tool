@@ -86,3 +86,27 @@ test('Namtch retains the card 2 URL and engagement identity', () => {
   assert.match(createUpcomingOperatorPage(row, { styles: baseStyles(), header: siteHeader() }), /<h1>Namtch<\/h1>/);
   assert.ok(!selectUpcomingPreviews([{ slug: 'namtch', name: 'Namtch' }]).some(row => row.slug === 'signal-prelink-02'));
 });
+
+
+test('early gameplay previews link the correct creator chapters without promoting reported skills to playable data', () => {
+  const expected = { warfarin: [435, 'Striker', 'Heat', 'Sword'], 'signal-prelink-02': [373, 'Vanguard', 'Electric', 'Handcannon'] };
+  for (const row of upcomingOperatorPreviews) {
+    const html = createUpcomingOperatorPage(row, { styles: baseStyles(), header: siteHeader() });
+    const data = expected[row.slug];
+    if (!data) { assert.doesNotMatch(html, /9ljXw-42OzA|Community skill analysis/); continue; }
+    assert.ok(html.includes('9ljXw-42OzA&amp;t=' + data[0] + 's'));
+    for (const value of data.slice(1)) assert.ok(html.includes(value + ' (reported, unverified)'));
+    assert.match(html, /Work in progress/);
+    assert.match(html, /Community skill analysis/);
+    assert.match(html, /no values are used in simulations/);
+    assert.equal(row.star, null);
+    assert.equal(row.operator_class, 'unannounced');
+    assert.equal(row.element_type, 'unannounced');
+    assert.equal(row.weapon_type, null);
+    assert.doesNotMatch(html, /leader=/);
+  }
+  const index = createIndexPage(upcomingOperatorPreviews);
+  assert.match(index, /Striker · Heat \(reported\)/);
+  assert.match(index, /Vanguard · Electric \(reported\)/);
+  assert.equal((index.match(/>Gameplay preview<\/span>/g) || []).length, 2);
+});

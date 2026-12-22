@@ -19,3 +19,7 @@ The regular operator build includes previews in the atomic output and sitemap, s
 When real data becomes available, a matching slug or name supersedes its teaser. A renamed operator can set `raw_data.previewSlug` to its former teaser slug. This also respects hidden real profiles. Review and update the corresponding preview mapping whenever an unnamed figure receives an official name; do not infer identities from appearance or faction symbols.
 
 Validation: source card/crop inventory, unknown-data rendering, released-profile deduplication, structured data, catalog filtering, atomic output and sitemap integration; desktop/mobile visual review.
+
+## Version 2.0 early gameplay (December 22, 2026)
+
+KyoStinV's [work-in-progress preview](https://www.youtube.com/watch?v=9ljXw-42OzA) identifies Namtch at 6:13 and Warfarin at 7:15 in the creator's chapter list. Each existing profile now links its chapter and separately attributes community interpretations, including reported class, element and weapon; these are not verified final data. Skill names, rarity, rank values, costs, trigger logic and BATK timing are not promoted to confirmed fields. Keep these notes display-only and revisit them against the final game data. Other preview entries, engagement IDs and URLs are unchanged.
