@@ -1,3 +1,4 @@
+import { siteFooter } from './site-footer.js';
 import { withMobileLandingNav } from './mobile-landing-nav.js';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -75,7 +76,7 @@ function head(title, description, url, schema, image = SITE + '/favicon-flat.png
 ${baseStyles()}<link rel="stylesheet" href="/endfield/css/databaseControls.css?v=6"><link rel="stylesheet" href="/endfield/css/weaponCatalog.css?v=7">`;
 }
 
-function footer() { return '<footer>RotationForge is an unofficial fan-made tool for Arknights: Endfield. Game content belongs to its respective owners.</footer>'; }
+function footer() { return siteFooter(' Game content belongs to its respective owners.'); }
 function breadcrumbs(row) { return `<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">›</span>${row ? `<a href="${BASE}">Weapons</a><span aria-hidden="true">›</span><strong>${escape(row.name)}</strong>` : '<strong>Weapons</strong>'}</nav>`; }
 function stars(row) { return `<span class="weapon-stars" aria-label="${row.rarity} stars">${'★'.repeat(row.rarity)}</span>`; }
 function tile(row) {

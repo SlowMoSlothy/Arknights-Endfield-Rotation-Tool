@@ -1,3 +1,4 @@
+import { siteFooter } from './site-footer.js';
 import { profileEngagementMarkup, profileEngagementSummaryMarkup } from './profile-engagement-markup.js';
 
 // Official SIGNAL PRELINK teaser order. Reported gameplay data stays separate from verified roster fields.
@@ -139,6 +140,6 @@ export function createUpcomingOperatorPage(row, { styles, header }) {
   <section class="panel profile-section" id="source"><h2>Official announcement</h2><p>Revealed on November 21, 2026 in <em>Ensemble: SIGNAL PRELINK</em>. The official teaser does not confirm final playable details or an individual banner.</p>
   <p><a href="${TEASER_VIDEO}" target="_blank" rel="noopener noreferrer">Watch the official operator teaser ↗</a> · <a href="https://www.youtube.com/watch?v=7YZ4VIUwn5c" target="_blank" rel="noopener noreferrer">Official special program ↗</a></p>
   <details class="preview-artwork"><summary>View the full official teaser card</summary><img src="/endfield/${row.raw_data.teaserPath}" alt="Official SIGNAL PRELINK teaser card ${row.raw_data.card}" loading="lazy" width="1400" height="596"></details></section>
-  <p class="preview-back"><a href="/endfield/operators/">← Browse all operators</a></p><footer>RotationForge is an unofficial fan-made tool for Arknights: Endfield. Artwork © GRYPHLINE.</footer>
+  <p class="preview-back"><a href="/endfield/operators/">← Browse all operators</a></p>${siteFooter(' Artwork © GRYPHLINE.')}
   </main><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/endfield/supabaseClient.js?v=14"></script><script src="/endfield/js/ui/profileEngagement.js?v=2"></script><script src="/endfield/js/ui/enemySectionNav.js?v=2" defer></script></body></html>`;
 }

@@ -1,3 +1,4 @@
+import { siteFooter } from './site-footer.js';
 import { withMobileLandingNav } from './mobile-landing-nav.js';
 import { renderEnemyDossier, renderEnemyResistances } from './enemy-dossier.js';
 import fs from 'node:fs';
@@ -130,7 +131,7 @@ ${statusBadge(workInProgress)}<section class="index-hero"><div class="eyebrow">R
 <button class="filter-reset" type="reset">Reset</button></form></details>
 <section class="operator-grid" aria-label="Enemy profiles">${rows.map(tile).join('\n')}</section>
 <p class="empty-state"${rows.length ? ' hidden' : ''}>${rows.length ? 'No enemies match the selected filters.' : 'No enemies have been published yet.'}</p>
-<footer>RotationForge is an unofficial fan-made tool for Arknights: Endfield.</footer></main>
+${siteFooter()}</main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/endfield/supabaseClient.js?v=14"></script>
 <script src="/endfield/js/ui/profileEngagement.js?v=2"></script>
@@ -165,7 +166,7 @@ ${row.category === 'test' ? '<p class="enemy-test-note">This is a synthetic trai
 ${row.combat_details?.catalog_import?.provider === 'endfield-assets' ? `<p class="enemy-test-note">Imported community game-table data. Base HP and Defense are recorded at level ${escape(row.combat_details.base_stats_level || 'unknown')}; encounter modifiers are not included. Ability notes describe the enemy and do not implement simulator actions. <a href="https://endfield-assets.fffdan.com/table/EnemyTemplateDisplayInfoTable/${escape(row.combat_details.catalog_import.source_id)}" rel="noopener noreferrer" target="_blank">Game-table source ↗</a></p>` : ''}
 ${renderEnemyDossier(row, { includeResistances: false })}
 <section id="enemy-related" class="enemy-related"><h2>More enemies</h2><div class="operator-grid">${rows.filter(item => item.id !== row.id).slice(0,6).map(tile).join('')}</div><p><a href="${BASE}">Browse all enemies ↗</a></p></section>
-<footer>RotationForge is an unofficial fan-made tool for Arknights: Endfield.</footer></main>
+${siteFooter()}</main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/endfield/supabaseClient.js?v=14"></script>
 <script src="/endfield/js/ui/profileEngagement.js?v=2"></script>

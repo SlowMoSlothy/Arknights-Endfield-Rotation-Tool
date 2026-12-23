@@ -809,6 +809,7 @@ body.mobile-nav-open .builder-sidebar {
     margin-bottom: 18px;
     padding: 14px 0 0;
     display: flex;
+    flex-wrap: wrap;
     justify-content: space-between;
     gap: 14px;
     border-top: 1px solid rgba(160,170,169,0.18);
@@ -816,6 +817,15 @@ body.mobile-nav-open .builder-sidebar {
     font-size: 12px;
     font-weight: 600;
     letter-spacing: 0.02em;
+}
+
+.site-footer a {
+    color: #F8F546;
+    align-self: flex-start;
+}
+
+.site-footer a:hover {
+    text-decoration: underline;
 }
 
 @media (max-width: 900px) {
