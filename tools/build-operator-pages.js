@@ -3,7 +3,7 @@ import { profileEngagementMarkup, profileEngagementSummaryMarkup } from './profi
 import '../endfield/js/data/operatorPortraits.js';
 export { profileEngagementMarkup, profileEngagementSummaryMarkup } from './profile-engagement-markup.js';
 import { withMobileLandingNav } from './mobile-landing-nav.js';
-import { isUpcomingPreview, selectUpcomingPreviews, upcomingIndexCard, createUpcomingOperatorPage } from './upcoming-operator-previews.js';
+import { isUpcomingPreview, featuredPreviewRank, selectUpcomingPreviews, upcomingIndexCard, createUpcomingOperatorPage } from './upcoming-operator-previews.js';
 import { operatorProgression } from './operator-progression.js';
 import { catalogSkills, catalogSections } from './operator-catalog-markup.js';
 import { createClient } from "@supabase/supabase-js";
@@ -1071,6 +1071,8 @@ function operatorIndexScript() {
 
         const sortedCards = [...cards].sort((left, right) => {
           if (sort === "newest") {
+            const featuredDifference = (Number(left.dataset.featuredRank) || Number.MAX_SAFE_INTEGER) - (Number(right.dataset.featuredRank) || Number.MAX_SAFE_INTEGER);
+            if (featuredDifference) return featuredDifference;
             const difference = (Number(right.dataset.added) || 0) - (Number(left.dataset.added) || 0);
             if (difference) return difference;
           }
@@ -1406,7 +1408,8 @@ ${portraitStyle ? `  <style>.operator-page .portrait-media .portrait{${portraitS
 const catalogAddedAt = row => Number.isFinite(Date.parse(row.created_at)) ? Date.parse(row.created_at) : 0;
 
 export function createIndexPage(operators) {
-  operators = [...operators].sort((a, b) => catalogAddedAt(b) - catalogAddedAt(a) || a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }));
+  operators = [...operators].sort((a, b) => (featuredPreviewRank(a) || Number.MAX_SAFE_INTEGER) - (featuredPreviewRank(b) || Number.MAX_SAFE_INTEGER)
+    || catalogAddedAt(b) - catalogAddedAt(a) || a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }));
   const pageUrl = `${SITE_URL}${BASE_PATH}/operators/`;
   const title = "Arknights Endfield Operator Database | RotationForge";
   const description = "Browse all Arknights: Endfield operators available in the RotationForge database with classes, elements, attributes and direct rotation tool links.";

@@ -89,6 +89,11 @@ export const upcomingOperatorPreviews = entries.map(([slug, name, card, crop, su
 
 export const isUpcomingPreview = row => row?.raw_data?.dataStatus === 'teaser_preview';
 
+// Feature these two announced previews in the default catalog view only.
+// The pin disappears naturally when a real profile supersedes the teaser.
+const FEATURED_PREVIEW_RANK = { warfarin: 1, 'signal-prelink-02': 2 };
+export const featuredPreviewRank = row => isUpcomingPreview(row) ? FEATURED_PREVIEW_RANK[row.slug] ?? 0 : 0;
+
 export function selectUpcomingPreviews(existing) {
   const normalize = value => String(value || '').toLowerCase().replace(/[^a-z0-9]/g, '');
   const identities = new Set(existing.flatMap(row => [normalize(row.slug), normalize(row.name), normalize(row.raw_data?.previewSlug)]).filter(Boolean));
@@ -112,7 +117,7 @@ export function previewPortraitStyle(row) {
 export function upcomingIndexCard(row, classificationChips) {
   const gameplay = row.raw_data.earlyGameplay;
   const announced = row.raw_data.announced;
-  return `<a class="operator-tile upcoming-tile" href="${pagePath(row)}" data-added="${Date.parse(row.created_at)}" data-name="${escape(row.name.toLowerCase())}" data-class="${escape(row.operator_class.toLowerCase())}" data-element="${escape(row.element_type.toLowerCase())}" data-rarity="${row.star ?? 0}" data-order="${row.sort_order}">
+  return `<a class="operator-tile upcoming-tile" href="${pagePath(row)}" data-added="${Date.parse(row.created_at)}"${featuredPreviewRank(row) ? ` data-featured-rank="${featuredPreviewRank(row)}"` : ''} data-name="${escape(row.name.toLowerCase())}" data-class="${escape(row.operator_class.toLowerCase())}" data-element="${escape(row.element_type.toLowerCase())}" data-rarity="${row.star ?? 0}" data-order="${row.sort_order}">
     <span class="tile-avatar-frame upcoming-portrait" style="${previewPortraitStyle(row)}"><img class="preview-avatar" src="${imagePath(row)}" alt="${escape(row.display_name || row.name)} — portrait from the official teaser" loading="lazy" width="1254" height="1254"></span>
     <div class="tile-body"><span class="tile-stars preview-badge">${announced ? '6★ · ' : ''}Upcoming · Preview</span><h2>${escape(row.display_name || row.name)}</h2>
     <div class="tile-chips">${announced ? classificationChips(row.operator_class, row.element_type) : gameplay ? classificationChips(gameplay.reported.Class, gameplay.reported.Element) : '<span class="tile-chip">Details not announced</span>'}</div><p class="preview-tile-note">${announced ? escape(announced.release) : gameplay ? 'Class/element unconfirmed · Release date TBA' : 'Version 2.0 and beyond · Release date TBA'}</p>${profileEngagementSummaryMarkup("operator", row.id)}</div>
