@@ -103,7 +103,7 @@ test('official 2.0 skill previews retain upcoming identities and match classific
     const html = createUpcomingOperatorPage(row, { styles: baseStyles(), header: siteHeader() });
     const data = expected[row.slug];
     if (!data) {
-      assert.doesNotMatch(html, /Official Version 2.0 skill preview|class="preview-skill-icon"/);
+      assert.doesNotMatch(html, /Official Version 2.0 skill preview|class="ef-skill-glyph preview-skill-icon"/);
       assert.match(html, /No individual release date or banner has been announced/);
       continue;
     }
@@ -118,12 +118,17 @@ test('official 2.0 skill previews retain upcoming identities and match classific
     for (const value of [date, banner, ...skills]) assert.ok(html.includes(value), value);
     assert.ok(html.includes('youtube.com/watch?v=-VuvS4nX5qs'));
     assert.doesNotMatch(html, /leader=|reported, unverified|No individual release date/);
-    const images = [...html.matchAll(/class="preview-skill-icon" src="([^"]+)"/g)];
+    const images = [...html.matchAll(/class="ef-skill-glyph preview-skill-icon" src="([^"]+)"/g)];
     assert.equal(images.length, 3);
+    const fills = [...html.matchAll(/class="ef-skill-icon ef-element-([a-z]+) ef-fill-(half|full)"/g)].map(match => [match[1], match[2]]);
+    assert.deepEqual(fills, [[element.toLowerCase(), 'half'], [element.toLowerCase(), 'half'], [element.toLowerCase(), 'full']]);
     for (const [, url] of images) {
-      const file = fs.readFileSync(url.replace(/^\//, ''));
-      assert.equal(file.subarray(8, 12).toString(), 'WEBP');
-      assert.ok(file.length > 1000 && file.length < 50000);
+      assert.match(url, /\.svg$/);
+      const file = fs.readFileSync(url.replace(/^\//, ''), 'utf8');
+      assert.match(file, /^<svg[^>]*viewBox=/);
+      assert.match(file, /<path fill="#fff" fill-rule="evenodd" d="/);
+      assert.doesNotMatch(file, /<image|<rect|base64|<script/);
+      assert.ok(file.length > 1000 && file.length < 10000);
     }
     const card = index.match(new RegExp('<a class="operator-tile upcoming-tile" href="/endfield/operators/' + row.slug + '/"[\\s\\S]*?</a>'))?.[0];
     assert.ok(card);

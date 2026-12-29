@@ -1446,7 +1446,7 @@ export function createIndexPage(operators) {
   <script type="application/ld+json">${JSON.stringify(itemListSchema)}</script>
   ${baseStyles()}
   <style>.operator-tile[data-name="mimino"] .tile-avatar{transform:scale(2.2);transform-origin:50% 64%}</style>
-  <link rel="stylesheet" href="/endfield/css/upcomingOperators.css?v=6">
+  <link rel="stylesheet" href="/endfield/css/upcomingOperators.css?v=7">
   <link rel="stylesheet" href="/endfield/css/operatorPortraits.css?v=4">
   <link rel="stylesheet" href="/endfield/css/databaseControls.css?v=6">
 </head>

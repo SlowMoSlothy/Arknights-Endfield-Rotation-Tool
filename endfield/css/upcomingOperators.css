@@ -26,5 +26,4 @@
 .preview-skills-grid .skill-head{grid-template-columns:64px minmax(0,1fr)}
 .preview-skills-grid .skill-card h3{overflow-wrap:anywhere}
 .preview-skills-grid .skill-card p{margin-top:14px}
-.preview-skill-icon{width:60px;height:60px;object-fit:contain;filter:drop-shadow(0 6px 7px rgba(0,0,0,.32))}
 .preview-skill-unavailable{display:grid;place-items:center;width:54px;height:54px;border-radius:50%;border:1px dashed rgba(160,170,169,.5);color:var(--silver);font-weight:850;font-size:.85rem}
