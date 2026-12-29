@@ -1,0 +1,47 @@
+name: Publish Star of Tomorrow release data
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - tools/data/star-of-tomorrow-release.json
+      - tools/refresh-star-of-tomorrow.js
+      - .github/workflows/refresh-star-of-tomorrow.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write
+
+concurrency:
+  group: refresh-star-of-tomorrow
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: npm ci
+      - name: Test release catalog and guarded migration
+        run: node --test tests/star-of-tomorrow-release.test.js
+      - name: Refresh and verify only Star of Tomorrow
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: node tools/refresh-star-of-tomorrow.js
+      - name: Rebuild public catalog from updated database
+        uses: actions/github-script@v8
+        with:
+          script: |
+            await github.rest.actions.createWorkflowDispatch({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              workflow_id: 'build-operator-pages.yml',
+              ref: 'main'
+            });
