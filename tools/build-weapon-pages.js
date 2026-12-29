@@ -26,6 +26,20 @@ export function safeUrl(value, localImages = false) {
   } catch { return ''; }
 }
 const STAR_OF_TOMORROW_ART = '/endfield/assets/weapons/star_of_tomorrow.png';
+const starRelease = JSON.parse(fs.readFileSync(new URL('./data/star-of-tomorrow-release.json', import.meta.url), 'utf8'));
+
+// Preserve the public release catalog if the one known database preview remains
+// stale. A complete or otherwise changed database row remains authoritative.
+export function applyReleasedWeaponPreview(row) {
+  const { weapon, profile } = starRelease;
+  if (row.weapon_key !== weapon.weapon_key || row.name !== weapon.name ||
+      row.game !== weapon.game || row.weapon_type !== weapon.weapon_type ||
+      row.rarity !== weapon.rarity || row.raw_data?.dataStatus !== 'announced_preview' ||
+      row.base_atk !== null || row.base_stats_level !== null ||
+      row.passive_name !== 'Assault (announced)' || row.profile) return row;
+  return { ...row, ...weapon, raw_data: { ...row.raw_data, ...weapon.raw_data },
+    profile: { ...profile }, catalogSnapshot: true, updated_at: '2026-12-29T00:00:00Z' };
+}
 export const weaponImage = row => safeUrl(row.icon_path, true) || (row.weapon_key === 'star_of_tomorrow' ? STAR_OF_TOMORROW_ART : '/favicon-flat.png');
 const weaponArtworkStyle = row => weaponImage(row) === STAR_OF_TOMORROW_ART ? ' style="transform:rotate(60deg) scale(.86)"' : '';
 const absoluteImage = row => weaponImage(row).startsWith('/') ? SITE + weaponImage(row) : weaponImage(row);
@@ -62,7 +76,7 @@ export async function fetchWeapons(client) {
   if (!weapons.length) throw new Error('Weapon database is empty; existing pages were retained');
   validateWeapons(weapons);
   const byKey = new Map(profiles.map(profile => [profile.weapon_key, profile]));
-  return weapons.map(row => ({ ...row, profile: byKey.get(row.weapon_key) || null })).sort((a, b) => a.name.localeCompare(b.name, 'en'));
+  return weapons.map(row => applyReleasedWeaponPreview({ ...row, profile: byKey.get(row.weapon_key) || null })).sort((a, b) => a.name.localeCompare(b.name, 'en'));
 }
 
 function head(title, description, url, schema, image = SITE + '/favicon-flat.png') {
@@ -150,7 +164,7 @@ export function createWeaponPage(row, rows) {
 <section class="weapon-section" id="weapon-atk"><div class="section-kicker">Weapon growth</div><h2>Base ATK by level</h2>${atkProgression(row)}</section>
 <div class="weapon-details-grid"><section class="weapon-section" id="weapon-attributes"><div class="section-kicker">Rank progression</div><h2>Attribute values</h2>${progression(row)}</section>
 <section class="weapon-section" id="weapon-skill"><div class="section-kicker">Weapon skill</div><h2>${escape(profile?.skill_name || row.passive_name || 'Skill descriptions')}</h2><p class="weapon-section-intro">Expand a rank to compare its effect.</p>${skills(row)}</section></div>
-<section class="weapon-source"><h2>About these values</h2><p>Base ATK is shown at the listed weapon level. Attribute and skill ranks are shown separately; they do not include operator stats, gear or temporary combat buffs.</p>${profile?.verified !== true ? '<p>Imported community data. These values have not been marked as verified in-game.</p>' : ''}<p>${source ? `<a href="${escape(source)}" target="_blank" rel="noopener noreferrer">View data source ↗</a>` : 'Source not recorded.'}${dateLabel(row) ? ` <span>Database updated: <time datetime="${dateLabel(row)}">${dateLabel(row)}</time></span>` : ''}</p></section>
+<section class="weapon-source"><h2>About these values</h2><p>Base ATK is shown at the listed weapon level. Attribute and skill ranks are shown separately; they do not include operator stats, gear or temporary combat buffs.</p>${row.catalogSnapshot ? '<p>Released values are displayed from a checked community catalog snapshot while the underlying database preview is awaiting migration.</p>' : ''}${profile?.verified !== true ? '<p>Imported community data. These values have not been marked as verified in-game.</p>' : ''}<p>${source ? `<a href="${escape(source)}" target="_blank" rel="noopener noreferrer">View data source ↗</a>` : 'Source not recorded.'}${dateLabel(row) ? ` <span>${row.catalogSnapshot ? 'Catalog snapshot checked:' : 'Database updated:'} <time datetime="${dateLabel(row)}">${dateLabel(row)}</time></span>` : ''}</p></section>
 ${related.length ? `<section class="weapon-related"><h2>More ${escape(typeName(row))} weapons</h2><div class="weapon-grid">${related.map(tile).join('')}</div></section>` : ''}<p class="weapon-back"><a href="${BASE}">← Browse all weapons</a></p>${footer()}</main><script src="/endfield/js/ui/weaponProgression.js?v=1" defer></script><script src="/endfield/js/ui/enemySectionNav.js?v=2" defer></script></body></html>`;
 }
 

@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import { buildReleaseSql, refreshStarOfTomorrow, release } from '../tools/refresh-star-of-tomorrow.js';
-import { createWeaponIndex, createWeaponPage, weaponImage } from '../tools/build-weapon-pages.js';
+import { createWeaponIndex, createWeaponPage, weaponImage, applyReleasedWeaponPreview } from '../tools/build-weapon-pages.js';
 const {weapon, profile, passiveRanks}=release;
 const env={SUPABASE_URL:'https://testproject.supabase.co',SUPABASE_ANON_KEY:'test-public',SUPABASE_ACCESS_TOKEN:'test-token'};
 const preview={weapon_key:weapon.weapon_key,game:weapon.game,name:weapon.name,weapon_type:weapon.weapon_type,rarity:weapon.rarity,base_atk:null,base_stats_level:null,passive_name:'Assault (announced)',sort_order:87,created_at:'2026-11-25',raw_data:{dataStatus:'announced_preview',sourceNote:'old',custom:'preserve'}};
@@ -31,10 +32,22 @@ test('released catalog has all independent level and rank tables, preserves imag
 });
 test('one-weapon migration updates once and preserves unrelated raw data, refuses existing or changed state',async()=>{
   const db=database();assert.equal((await refreshStarOfTomorrow({env,get:db.get})).changed,true);assert.equal(db.writes.length,1);
+  assert.equal(fs.readFileSync(new URL('../supabase/star_of_tomorrow_release.sql',import.meta.url),'utf8'),buildReleaseSql());
   assert.match(buildReleaseSql(),/where w\.weapon_key = 'star_of_tomorrow'/);
   assert.match(buildReleaseSql(),/raw_data = coalesce\(w\.raw_data/);
   assert.doesNotMatch(buildReleaseSql(),/delete from|on conflict/i);
   assert.equal((await refreshStarOfTomorrow({env,get:db.get})).changed,false);assert.equal(db.writes.length,1);
   for(const instance of [database({...preview,name:'Wrong'}),database({...preview,base_atk:412}),database(preview,{existingProfile:profile}),database(preview,{readOnly:true})]) {await assert.rejects(refreshStarOfTomorrow({env,get:instance.get}));assert.equal(instance.writes.length,0);}
   await assert.rejects(refreshStarOfTomorrow({env,get:database(preview,{corrupt:true}).get}),/read-back mismatch/);
+});
+
+test('catalog release fallback replaces only the exact old preview; complete and unexpected rows survive', () => {
+  const row=applyReleasedWeaponPreview({...preview,profile:null});
+  assert.equal(row.base_atk,411);assert.equal(row.profile.primary_values[8],124);
+  assert.equal(row.created_at,preview.created_at);assert.equal(row.sort_order,87);
+  assert.equal(row.raw_data.custom,'preserve');assert.equal(row.catalogSnapshot,true);
+  assert.match(createWeaponPage(row,[row]),/Catalog snapshot checked:/);
+  assert.match(createWeaponPage(row,[row]),/underlying database preview is awaiting migration/);
+  const variants=[{...preview,...weapon,profile},{...preview,profile},{...preview,base_atk:412},{...preview,weapon_key:'other'},{...preview,name:'Unexpected'}];
+  for(const candidate of variants) assert.equal(applyReleasedWeaponPreview(candidate),candidate);
 });
