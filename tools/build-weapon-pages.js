@@ -59,7 +59,18 @@ export function applyReleasedWeaponPreview(row) {
     profile: { ...profile }, catalogSnapshot: true, updated_at: '2026-12-29T00:00:00Z' };
 }
 export const weaponImage = row => safeUrl(row.icon_path, true) || (row.weapon_key === 'star_of_tomorrow' ? STAR_OF_TOMORROW_ART : '/favicon-flat.png');
-const weaponArtworkStyle = row => weaponImage(row) === STAR_OF_TOMORROW_ART ? ' style="transform:rotate(60deg) scale(.86)"' : '';
+// Promotional cutouts have more empty space than the usual in-game art.
+// Fit the two known images to the existing square frames while retaining the
+// original aspect ratio and leaving room for their tips/handles at every size.
+const WEAPON_ARTWORK_TRANSFORMS = Object.freeze({
+  [STAR_OF_TOMORROW_ART]: 'rotate(60deg) scale(.86)',
+  '/endfield/assets/weapons/sanguine_meridian.webp': 'rotate(-19deg) scale(1.37)',
+  '/endfield/assets/weapons/shocking_arc.webp': 'translateX(5%) rotate(-35deg) scale(1.43)'
+});
+const weaponArtworkStyle = row => {
+  const transform = WEAPON_ARTWORK_TRANSFORMS[weaponImage(row)];
+  return transform ? ` style="transform:${transform}"` : '';
+};
 const absoluteImage = row => weaponImage(row).startsWith('/') ? SITE + weaponImage(row) : weaponImage(row);
 const addedAt = row => Number.isFinite(Date.parse(row.created_at)) ? Date.parse(row.created_at) : 0;
 const newestFirst = (a, b) => addedAt(b) - addedAt(a) || a.name.localeCompare(b.name, 'en', { sensitivity: 'base' });

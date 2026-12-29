@@ -144,3 +144,20 @@ test('official v2 preview rows include images, honest unknown stats, search alia
   assert.doesNotMatch(sql,/on conflict|update public\.|delete from/i);
 });
 function weaponPathForTest(row){return `https://rotationforge.gg/endfield/weapons/${row.weapon_key}/`;}
+
+
+test('new artwork fills the existing frames on catalog and profile without scaling other weapons', () => {
+  const previews=addAnnouncedWeaponPreviews([]);
+  const sword=previews.find(p=>p.weapon_key==='sanguine_meridian');
+  const pistol=previews.find(p=>p.weapon_key==='shocking_arc');
+  const star={...weapon,weapon_key:'star_of_tomorrow',icon_path:'assets/weapons/star_of_tomorrow.png'};
+  const index=createWeaponIndex([...previews,weapon,star]);
+  for(const [row,transform] of [[sword,'rotate(-19deg) scale(1.37)'],[pistol,'translateX(5%) rotate(-35deg) scale(1.43)'],[star,'rotate(60deg) scale(.86)']]) {
+    const expected=`src="${weaponImage(row)}" style="transform:${transform}"`;
+    assert.ok(index.includes(expected));
+    assert.ok(createWeaponPage(row,[row]).includes(expected));
+  }
+  assert.ok(index.includes(`src="${weaponImage(weapon)}" alt=""`));
+  const future={...sword,icon_path:'assets/weapons/sanguine_meridian_released.png'};
+  assert.ok(createWeaponPage(future,[future]).includes(`src="${weaponImage(future)}" alt="${future.name}"`));
+});
