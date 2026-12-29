@@ -27,6 +27,24 @@ export function safeUrl(value, localImages = false) {
 }
 const STAR_OF_TOMORROW_ART = '/endfield/assets/weapons/star_of_tomorrow.png';
 const starRelease = JSON.parse(fs.readFileSync(new URL('./data/star-of-tomorrow-release.json', import.meta.url), 'utf8'));
+const announcedV2Weapons = JSON.parse(fs.readFileSync(new URL('./data/v2-announced-weapons.json', import.meta.url), 'utf8'));
+const isPreview = row => row.raw_data?.dataStatus === 'announced_preview';
+const officialPreview = row => isPreview(row) && row.raw_data?.catalogImport?.sourceType === 'official_version_guide';
+const identityName = value => String(value || '').normalize('NFKD').replace(/[^a-z0-9]/gi, '').toLowerCase();
+
+// Public announcements must never displace a database row, including a real
+// weapon imported later under another key. Unknown statistics are not simulated.
+export function addAnnouncedWeaponPreviews(rows) {
+  const result = [...rows];
+  for (const preview of announcedV2Weapons) {
+    if (result.some(row => row.weapon_key === preview.weapon_key ||
+      identityName(row.name) === identityName(preview.name) ||
+      row.raw_data?.catalogImport?.internalName === preview.raw_data.catalogImport.internalName)) continue;
+    result.push({ ...preview, profile: null, announcementSnapshot: true });
+  }
+  return result;
+}
+
 
 // Preserve the public release catalog if the one known database preview remains
 // stale. A complete or otherwise changed database row remains authoritative.
@@ -76,7 +94,7 @@ export async function fetchWeapons(client) {
   if (!weapons.length) throw new Error('Weapon database is empty; existing pages were retained');
   validateWeapons(weapons);
   const byKey = new Map(profiles.map(profile => [profile.weapon_key, profile]));
-  return weapons.map(row => applyReleasedWeaponPreview({ ...row, profile: byKey.get(row.weapon_key) || null })).sort((a, b) => a.name.localeCompare(b.name, 'en'));
+  return addAnnouncedWeaponPreviews(weapons.map(row => applyReleasedWeaponPreview({ ...row, profile: byKey.get(row.weapon_key) || null }))).sort((a, b) => a.name.localeCompare(b.name, 'en'));
 }
 
 function head(title, description, url, schema, image = SITE + '/favicon-flat.png') {
@@ -94,10 +112,10 @@ function footer() { return siteFooter(' Game content belongs to its respective o
 function breadcrumbs(row) { return `<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">›</span>${row ? `<a href="${BASE}">Weapons</a><span aria-hidden="true">›</span><strong>${escape(row.name)}</strong>` : '<strong>Weapons</strong>'}</nav>`; }
 function stars(row) { return `<span class="weapon-stars" aria-label="${row.rarity} stars">${'★'.repeat(row.rarity)}</span>`; }
 function tile(row) {
-  const search = [row.name, typeName(row), row.main_attribute, row.secondary_attribute, row.passive_name].join(' ').toLowerCase();
+  const search = [row.name, typeName(row), row.main_attribute, row.secondary_attribute, row.passive_name, ...Object.values(row.raw_data?.localizedNames || {})].join(' ').toLowerCase();
   return `<a class="weapon-tile" href="${weaponPath(row)}" data-added="${addedAt(row)}" data-name="${escape(row.name.toLowerCase())}" data-search="${escape(search)}" data-type="${escape(row.weapon_type)}" data-rarity="${row.rarity}" data-attribute="${escape(row.main_attribute || '')}" data-atk="${numeric(row.base_atk) ? Number(row.base_atk) : -1}">
 <span class="portrait-card weapon-art"><span class="weapon-portrait-media"><img src="${escape(weaponImage(row))}"${weaponArtworkStyle(row)} alt="" loading="lazy" width="256" height="256"></span><span class="barcode" aria-hidden="true">ROTATIONFORGE DATABASE</span></span>
-<span class="weapon-tile-copy"><span class="weapon-type">${escape(typeName(row))}</span>${stars(row)}<h2>${escape(row.name)}</h2><span class="weapon-tile-stats"><span>ATK <strong>${number(row.base_atk)}</strong><small>Lv. ${number(row.base_stats_level)}</small></span><span>${escape(row.main_attribute || 'Unknown attribute')}</span></span><span class="weapon-passive-name">${escape(row.passive_name || 'Skill not recorded')}</span></span></a>`;
+<span class="weapon-tile-copy"><span class="weapon-type">${escape(typeName(row))}${isPreview(row) ? ' · Upcoming' : ''}</span>${stars(row)}<h2>${escape(row.name)}</h2><span class="weapon-tile-stats"><span>ATK <strong>${number(row.base_atk)}</strong><small>Lv. ${number(row.base_stats_level)}</small></span><span>${escape(row.main_attribute || 'Unknown attribute')}</span></span><span class="weapon-passive-name">${escape(row.passive_name || 'Skill not recorded')}</span></span></a>`;
 }
 
 export function createWeaponIndex(rows) {
@@ -143,7 +161,7 @@ function skills(row) {
 
 export function createWeaponPage(row, rows) {
   const url = SITE + weaponPath(row);
-  const description = `${row.name} in Arknights: Endfield: ${row.rarity}-star ${typeName(row).toLowerCase()}, base ATK, attribute progression and ${row.passive_name || 'weapon skill'} across all recorded ranks.`;
+  const description = isPreview(row) ? `${row.name} in Arknights: Endfield: announced ${row.rarity}-star ${typeName(row).toLowerCase()}, ${row.main_attribute || 'primary attribute'} and ${row.secondary_attribute || 'secondary attribute'}. Final numerical values are not yet recorded.` : `${row.name} in Arknights: Endfield: ${row.rarity}-star ${typeName(row).toLowerCase()}, base ATK, attribute progression and ${row.passive_name || 'weapon skill'} across all recorded ranks.`;
   const schema = { '@context': 'https://schema.org', '@graph': [
     { '@type': 'WebPage', name: `${row.name} | RotationForge Weapon Database`, description, url, image: absoluteImage(row), ...(updatedAt(row) ? { dateModified: new Date(updatedAt(row)).toISOString() } : {}) },
     { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Home', item: SITE + '/' }, { '@type': 'ListItem', position: 2, name: 'Weapon Database', item: SITE + BASE }, { '@type': 'ListItem', position: 3, name: row.name, item: url }] }
@@ -152,19 +170,20 @@ export function createWeaponPage(row, rows) {
   const primaryMax = Array.isArray(profile?.primary_values) ? profile.primary_values.at(-1) : null;
   const primaryRank = profile?.primary_values?.length;
   const secondaryMax = Array.isArray(profile?.secondary_values) ? profile.secondary_values.at(-1) : null;
+  const secondaryLabel = profile?.secondary_label || (isPreview(row) ? row.secondary_attribute : null);
   const related = rows.filter(other => other.weapon_key !== row.weapon_key && other.weapon_type === row.weapon_type).sort((a,b) => Math.abs(a.rarity-row.rarity)-Math.abs(b.rarity-row.rarity) || a.name.localeCompare(b.name, 'en')).slice(0, 4);
   const source = safeUrl(profile?.source_url || row.raw_data?.catalogImport?.source || row.raw_data?.source);
-  return `<!doctype html><html lang="en"><head>${head(`${row.name} – Weapon Stats & Skills | RotationForge`, description, url, schema, absoluteImage(row))}</head>
+  return `<!doctype html><html lang="en"><head>${head(`${row.name} – ${isPreview(row) ? 'Weapon Preview' : 'Weapon Stats & Skills'} | RotationForge`, description, url, schema, absoluteImage(row))}</head>
 <body class="operator-index weapon-index weapon-profile">${siteHeader({ showWeaponLink: false }).replace(/[ \t]+$/gm, '')}<main class="page">${breadcrumbs(row)}
 <nav class="weapon-section-links" aria-label="Weapon sections"><a href="#weapon-atk">ATK by level</a><a href="#weapon-attributes">Attributes</a><a href="#weapon-skill">Weapon skill</a></nav>
 <section class="weapon-hero" data-rarity="${row.rarity}"><div class="portrait-card weapon-portrait"><div class="weapon-portrait-media"><img src="${escape(weaponImage(row))}"${weaponArtworkStyle(row)} alt="${escape(row.name)}" width="360" height="360" fetchpriority="high"></div><span class="barcode">ROTATIONFORGE DATABASE</span></div>
-<div class="weapon-hero-copy"><div class="eyebrow">Arknights: Endfield Weapon</div>${stars(row)}<h1>${escape(row.name)}</h1><p class="weapon-subtitle">${escape(typeName(row))} <span aria-hidden="true">/</span> ${escape(row.passive_name || 'Weapon skill not recorded')}</p>${row.raw_data?.dataStatus === 'announced_preview' ? `<p class="highlight"><strong>Announced preview</strong> — ${escape(row.raw_data.sourceNote || 'Combat values have not been published yet.')}</p>` : ''}
-<dl class="weapon-stat-grid"><div><dt>Base ATK · Level ${number(row.base_stats_level)}</dt><dd>${number(row.base_atk)}</dd></div><div><dt>${escape(profile?.primary_label || row.main_attribute || 'Primary attribute')}${primaryRank ? ` · Rank ${primaryRank}` : ''}</dt><dd>${stat(primaryMax, profile?.primary_is_percent)}</dd></div>${profile?.secondary_label ? `<div><dt>${escape(profile.secondary_label)} · Rank ${profile.secondary_values?.length || '—'}</dt><dd>${stat(secondaryMax, profile.secondary_is_percent)}</dd></div>` : ''}</dl>
+<div class="weapon-hero-copy"><div class="eyebrow">Arknights: Endfield Weapon</div>${stars(row)}<h1>${escape(row.name)}</h1><p class="weapon-subtitle">${escape(typeName(row))} <span aria-hidden="true">/</span> ${escape(row.passive_name || 'Weapon skill not recorded')}</p>${isPreview(row) ? `<p class="highlight"><strong>Announced preview</strong> — ${escape(row.raw_data.sourceNote || 'Combat values have not been published yet.')}</p>` : ''}
+<dl class="weapon-stat-grid"><div><dt>Base ATK · Level ${number(row.base_stats_level)}</dt><dd>${number(row.base_atk)}</dd></div><div><dt>${escape(profile?.primary_label || row.main_attribute || 'Primary attribute')}${primaryRank ? ` · Rank ${primaryRank}` : ''}</dt><dd>${stat(primaryMax, profile?.primary_is_percent)}</dd></div>${secondaryLabel ? `<div><dt>${escape(secondaryLabel)}${profile?.secondary_values?.length ? ` · Rank ${profile.secondary_values.length}` : ''}</dt><dd>${stat(secondaryMax, profile?.secondary_is_percent)}</dd></div>` : ''}</dl>
 </div></section>
 <section class="weapon-section" id="weapon-atk"><div class="section-kicker">Weapon growth</div><h2>Base ATK by level</h2>${atkProgression(row)}</section>
 <div class="weapon-details-grid"><section class="weapon-section" id="weapon-attributes"><div class="section-kicker">Rank progression</div><h2>Attribute values</h2>${progression(row)}</section>
 <section class="weapon-section" id="weapon-skill"><div class="section-kicker">Weapon skill</div><h2>${escape(profile?.skill_name || row.passive_name || 'Skill descriptions')}</h2><p class="weapon-section-intro">Expand a rank to compare its effect.</p>${skills(row)}</section></div>
-<section class="weapon-source"><h2>About these values</h2><p>Base ATK is shown at the listed weapon level. Attribute and skill ranks are shown separately; they do not include operator stats, gear or temporary combat buffs.</p>${row.catalogSnapshot ? '<p>Released values are displayed from a checked community catalog snapshot while the underlying database preview is awaiting migration.</p>' : ''}${profile?.verified !== true ? '<p>Imported community data. These values have not been marked as verified in-game.</p>' : ''}<p>${source ? `<a href="${escape(source)}" target="_blank" rel="noopener noreferrer">View data source ↗</a>` : 'Source not recorded.'}${dateLabel(row) ? ` <span>${row.catalogSnapshot ? 'Catalog snapshot checked:' : 'Database updated:'} <time datetime="${dateLabel(row)}">${dateLabel(row)}</time></span>` : ''}</p></section>
+<section class="weapon-source"><h2>About these values</h2><p>Base ATK is shown at the listed weapon level. Attribute and skill ranks are shown separately; they do not include operator stats, gear or temporary combat buffs.</p>${row.catalogSnapshot ? '<p>Released values are displayed from a checked community catalog snapshot while the underlying database preview is awaiting migration.</p>' : ''}${officialPreview(row) ? '<p>Official publisher preview. Artwork © GRYPHLINE; final combat values are not yet available.</p>' : profile?.verified !== true ? '<p>Imported community data. These values have not been marked as verified in-game.</p>' : ''}<p>${source ? `<a href="${escape(source)}" target="_blank" rel="noopener noreferrer">View data source ↗</a>` : 'Source not recorded.'}${dateLabel(row) ? ` <span>${row.catalogSnapshot || row.announcementSnapshot ? 'Catalog snapshot checked:' : 'Database updated:'} <time datetime="${dateLabel(row)}">${dateLabel(row)}</time></span>` : ''}</p></section>
 ${related.length ? `<section class="weapon-related"><h2>More ${escape(typeName(row))} weapons</h2><div class="weapon-grid">${related.map(tile).join('')}</div></section>` : ''}<p class="weapon-back"><a href="${BASE}">← Browse all weapons</a></p>${footer()}</main><script src="/endfield/js/ui/weaponProgression.js?v=1" defer></script><script src="/endfield/js/ui/enemySectionNav.js?v=2" defer></script></body></html>`;
 }
 

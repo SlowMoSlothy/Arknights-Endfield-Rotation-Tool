@@ -1,0 +1,72 @@
+[
+  {
+    "weapon_key": "sanguine_meridian",
+    "game": "arknights_endfield",
+    "name": "Sanguine Meridian",
+    "weapon_type": "sword",
+    "rarity": 6,
+    "main_attribute": "Intellect",
+    "secondary_attribute": "Attack",
+    "secondary_value": null,
+    "secondary_is_percent": true,
+    "passive_name": "Suppression (announced)",
+    "icon_path": "assets/weapons/sanguine_meridian.webp",
+    "base_atk": null,
+    "base_stats_level": null,
+    "sort_order": 88,
+    "raw_data": {
+      "dataStatus": "announced_preview",
+      "sourceNote": "Official Version 2.0 weapon preview announced December 29, 2026. Base ATK, numeric attribute ranks, full skill effects and individual availability are not yet published. Not included in verified damage simulations.",
+      "passiveCategory": "Suppression",
+      "localizedNames": {
+        "de-de": "Blutmeridian"
+      },
+      "catalogImport": {
+        "source": "https://endfield.gryphline.com/version_briefing/latest?source_from=official",
+        "sourceType": "official_version_guide",
+        "sourceId": "sanguine-meridian",
+        "internalName": "wpn_sword_0027",
+        "version": "2.0",
+        "artworkSource": "https://web-static.hg-cdn.com/endfield/webview/_version_briefing/v2d0/assets/imgs/visual.d8ee00.webp",
+        "artworkCredit": "GRYPHLINE"
+      }
+    },
+    "created_at": "2026-12-29T11:30:00Z",
+    "updated_at": "2026-12-29T11:30:00Z"
+  },
+  {
+    "weapon_key": "shocking_arc",
+    "game": "arknights_endfield",
+    "name": "Shocking Arc",
+    "weapon_type": "handcannon",
+    "rarity": 6,
+    "main_attribute": "Will",
+    "secondary_attribute": "Ultimate Gain Efficiency",
+    "secondary_value": null,
+    "secondary_is_percent": true,
+    "passive_name": "Flow: Ionizing Sirocco",
+    "icon_path": "assets/weapons/shocking_arc.webp",
+    "base_atk": null,
+    "base_stats_level": null,
+    "sort_order": 89,
+    "raw_data": {
+      "dataStatus": "announced_preview",
+      "sourceNote": "Official Version 2.0 weapon preview announced December 29, 2026. Base ATK, numeric attribute ranks, full skill effects and individual availability are not yet published. Not included in verified damage simulations.",
+      "passiveCategory": "Flow",
+      "localizedNames": {
+        "de-de": "Donnerschock"
+      },
+      "catalogImport": {
+        "source": "https://endfield.gryphline.com/version_briefing/latest?source_from=official",
+        "sourceType": "official_version_guide",
+        "sourceId": "shocking-arc",
+        "internalName": "wpn_pistol_0014",
+        "version": "2.0",
+        "artworkSource": "https://web-static.hg-cdn.com/endfield/webview/_version_briefing/v2d0/assets/imgs/visual.e35238.webp",
+        "artworkCredit": "GRYPHLINE"
+      }
+    },
+    "created_at": "2026-12-29T11:30:00Z",
+    "updated_at": "2026-12-29T11:30:00Z"
+  }
+]

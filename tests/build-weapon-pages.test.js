@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import vm from 'node:vm';
-import { createWeaponIndex, createWeaponPage, createWeaponSitemap, fetchWeapons, writeWeaponOutput, weaponImage } from '../tools/build-weapon-pages.js';
+import { createWeaponIndex, createWeaponPage, createWeaponSitemap, fetchWeapons, writeWeaponOutput, weaponImage, addAnnouncedWeaponPreviews } from '../tools/build-weapon-pages.js';
 
 const weapon = { weapon_key: 'test_sword', name: 'Test Sword', weapon_type: 'sword', rarity: 6, main_attribute: 'Strength', base_atk: 500, base_stats_level: 90, passive_name: 'Test skill', icon_path: 'assets/weapons/test_sword.png', updated_at: '2026-09-25T10:00:00Z', raw_data: { catalogImport: { atkStats: [{ level: 1, atk: 50 }, { level: 90, atk: 500 }] } }, profile: { primary_label: 'Strength', primary_values: [0, 10, 20, 30, 40, 50, 60, 70, 80], secondary_label: 'ATK Boost', secondary_values: [1,2,3,4,5,6,7,8,9], secondary_is_percent: true, skill_descriptions: Array.from({length:9}, (_, i) => `Skill effect number ${i+1}.`), source_url: 'https://example.com/weapon', updated_at: '2026-09-26T10:00:00Z' } };
 
@@ -64,7 +64,7 @@ test('both weapon tables paginate and join by identity, retaining weapons withou
   const profiles = rows.slice(0,500).map(row=>({...weapon.profile,weapon_key:row.weapon_key}));
   const calls = [];
   const result = await fetchWeapons(clientFor({weapons:rows,weapon_essence_profiles:profiles},calls));
-  assert.equal(result.length,501);
+  assert.equal(result.length,503); // 501 DB records and two independent official previews.
   assert.equal(result.find(row=>row.weapon_key==='weapon_0').profile.primary_values[0],0);
   assert.equal(result.find(row=>row.weapon_key==='weapon_500').profile,null);
   for (const table of ['weapons','weapon_essence_profiles']) assert.deepEqual(calls.filter(call=>call[0]===table).map(call=>call.slice(1)),[[0,499],[500,999]]);
@@ -109,3 +109,38 @@ test('catalog combines search and filters, sorts numeric ATK and resets its empt
   elements.type.value='sword'; handlers.change(); assert.equal(count.textContent,'1 Weapon'); assert.equal(cards[0].hidden,false);
   elements.search.value=''; elements.type.value=''; elements.sort.value='newest'; handlers.reset(); assert.equal(count.textContent,'2 Weapons'); assert.equal(empty.hidden,true); assert.equal(grid.children[0],cards[1]);
 });
+
+
+test('official v2 preview rows include images, honest unknown stats, search aliases, and never replace live identities', () => {
+  const previews=addAnnouncedWeaponPreviews([]);
+  assert.deepEqual(previews.map(p=>p.weapon_key),['sanguine_meridian','shocking_arc']);
+  for(const p of previews) {
+    assert.equal(p.rarity,6); assert.equal(p.base_atk,null); assert.equal(p.base_stats_level,null);
+    assert.equal(p.secondary_value,null); assert.equal(p.profile,null);
+    assert.equal(p.raw_data.dataStatus,'announced_preview');
+    assert.ok(fs.existsSync('endfield/'+p.icon_path));
+    const page=createWeaponPage(p,previews);
+    assert.match(page,/Announced preview/);assert.match(page,/Official publisher preview/);
+    assert.doesNotMatch(page,/Imported community data/);assert.match(page,/Base ATK · Level Unknown<\/dt><dd>Unknown/);
+    assert.ok(page.includes(p.secondary_attribute));assert.ok(page.includes(p.raw_data.catalogImport.source));
+    assert.ok(page.includes(weaponImage(p)));
+    assert.ok(createWeaponSitemap(previews).includes(weaponPathForTest(p)));
+  }
+  const index=createWeaponIndex(previews);
+  assert.match(index,/Sword · Upcoming/); assert.match(index,/Handcannon · Upcoming/);
+  assert.match(index,/blutmeridian/); assert.match(index,/donnerschock/);
+  assert.match(index,/data-atk="-1"/);
+  const live={...previews[0],base_atk:500,raw_data:{dataStatus:'released_catalog'},profile:weapon.profile};
+  assert.equal(addAnnouncedWeaponPreviews([live]).length,2);
+  assert.equal(addAnnouncedWeaponPreviews([live])[0],live);
+  const differentKey={...live,weapon_key:'different_key',name:'SANGUINE MERIDIAN'};
+  assert.equal(addAnnouncedWeaponPreviews([differentKey]).filter(p=>p.name.toLowerCase()==='sanguine meridian').length,1);
+  const otherId={...live,weapon_key:'other_key',name:'Different name',raw_data:{catalogImport:{internalName:'wpn_sword_0027'}}};
+  assert.equal(addAnnouncedWeaponPreviews([otherId]).some(p=>p.weapon_key==='sanguine_meridian'),false);
+  assert.equal(addAnnouncedWeaponPreviews(previews).length,2);
+  const sql=fs.readFileSync('supabase/v2_announced_weapons.sql','utf8');
+  const payload=JSON.parse(sql.match(/jsonb_populate_recordset\(null::public.weapons, '(.*)'::jsonb\)/)[1]);
+  assert.deepEqual(payload,JSON.parse(fs.readFileSync('tools/data/v2-announced-weapons.json','utf8')));
+  assert.doesNotMatch(sql,/on conflict|update public\.|delete from/i);
+});
+function weaponPathForTest(row){return `https://rotationforge.gg/endfield/weapons/${row.weapon_key}/`;}
