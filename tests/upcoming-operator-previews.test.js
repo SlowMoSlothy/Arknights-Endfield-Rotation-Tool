@@ -12,10 +12,12 @@ test('the official nine cards cover ten figures without inventing combat classif
   assert.equal(new Set(upcomingOperatorPreviews.map(row => row.raw_data.teaserPath)).size, 9);
   assert.equal(upcomingOperatorPreviews.filter(row => row.name.startsWith('Unrevealed Operator')).length, 7);
   for (const row of upcomingOperatorPreviews) {
-    assert.equal(row.star, null);
-    assert.equal(row.weapon_type, null);
-    assert.equal(row.operator_class, 'unannounced');
-    assert.equal(row.element_type, 'unannounced');
+    if (!row.raw_data.announced) {
+      assert.equal(row.star, null);
+      assert.equal(row.weapon_type, null);
+      assert.equal(row.operator_class, 'unannounced');
+      assert.equal(row.element_type, 'unannounced');
+    }
     const avatar = fs.readFileSync(path.join('endfield', row.icon_path));
     assert.equal(avatar.subarray(1, 4).toString(), 'PNG');
     assert.equal(avatar[25], 6, 'Avatar must retain its RGBA alpha channel');
@@ -40,7 +42,8 @@ test('preview pages show unknown fields and sources without made-up stars or a p
   for (const row of upcomingOperatorPreviews) {
     const html = createUpcomingOperatorPage(row, { styles: baseStyles(), header: siteHeader() });
     assert.match(html, /Upcoming · Preview/);
-    assert.match(html, /<dd>Not announced<\/dd>/);
+    if (!row.raw_data.announced) assert.match(html, /<dd>Not announced<\/dd>/);
+    else assert.match(html, /<dd>6★<\/dd>/);
     assert.match(html, /5-m2XEedNlU/);
     assert.ok(html.includes(`data-content-id="${row.id}"`));
     assert.match(html, /data-profile-reaction="like"/);
@@ -49,7 +52,8 @@ test('preview pages show unknown fields and sources without made-up stars or a p
     assert.match(html, /profileEngagement\.js\?v=2/);
     assert.ok(html.includes(`/endfield/${row.icon_path}`));
     assert.ok(html.includes(`<img src="/endfield/${row.raw_data.teaserPath}" alt="Official SIGNAL PRELINK`));
-    assert.doesNotMatch(html, /[★☆]|leader=|0-star|null-star/);
+    assert.doesNotMatch(html, /leader=|0-star|null-star/);
+    if (!row.raw_data.announced) assert.doesNotMatch(html, /[★☆]/);
     for (const match of html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gs)) assert.doesNotThrow(() => JSON.parse(match[1]));
   }
   const index = createIndexPage(upcomingOperatorPreviews);
@@ -88,32 +92,47 @@ test('Namtch retains the card 2 URL and engagement identity', () => {
 });
 
 
-test('early gameplay previews link the correct creator chapters without promoting reported skills to playable data', () => {
-  const expected = { warfarin: [435, 'Striker', 'Heat', 'Sword'], 'signal-prelink-02': [373, 'Vanguard', 'Electric', 'Handcannon'] };
+
+test('official 2.0 skill previews retain upcoming identities and match classification filters', () => {
+  const expected = {
+    warfarin: ['Striker', 'Heat', 'Sword', 'January 7, 2027', 'Blood of Rhodes Island', ['Fluid Vivisection', 'Targeted Dissociation', 'Pursuit of Passion', 'Spontaneous Origo-Manifest', 'Crimson Rupture', 'Trauma Denial']],
+    'signal-prelink-02': ['Vanguard', 'Electric', 'Handcannon', 'January 28, 2027', 'Sing the Goldtassels', ['Linked Starband', 'Gold Sparkleflint', 'Burst of Sand', 'Light of Goldtassel', 'Richly Crowned Goldtassel']]
+  };
+  const index = createIndexPage(upcomingOperatorPreviews);
   for (const row of upcomingOperatorPreviews) {
     const html = createUpcomingOperatorPage(row, { styles: baseStyles(), header: siteHeader() });
     const data = expected[row.slug];
-    if (!data) { assert.doesNotMatch(html, /9ljXw-42OzA|Community skill analysis/); continue; }
-    assert.ok(html.includes('9ljXw-42OzA&amp;t=' + data[0] + 's'));
-    for (const value of data.slice(1)) assert.ok(html.includes(value + ' (reported, unverified)'));
-    assert.match(html, /Work in progress/);
-    assert.match(html, /Community skill analysis/);
+    if (!data) {
+      assert.doesNotMatch(html, /Official Version 2.0 skill preview|class="preview-skill-icon"/);
+      assert.match(html, /No individual release date or banner has been announced/);
+      continue;
+    }
+    const [klass, element, weapon, date, banner, skills] = data;
+    assert.equal(row.star, 6);
+    assert.equal(row.operator_class, klass);
+    assert.equal(row.element_type, element);
+    assert.equal(row.weapon_type, weapon);
+    assert.equal(row.raw_data.dataStatus, 'teaser_preview');
+    assert.match(html, /Official Version 2.0 skill preview/);
     assert.match(html, /no values are used in simulations/);
-    assert.equal(row.star, null);
-    assert.equal(row.operator_class, 'unannounced');
-    assert.equal(row.element_type, 'unannounced');
-    assert.equal(row.weapon_type, null);
-    assert.doesNotMatch(html, /leader=/);
-  }
-  const index = createIndexPage(upcomingOperatorPreviews);
-  for (const [slug, className, element] of [['warfarin', 'striker', 'heat'], ['signal-prelink-02', 'vanguard', 'electric']]) {
-    const card = index.match(new RegExp('<a class="operator-tile upcoming-tile" href="/endfield/operators/' + slug + '/"[\\s\\S]*?</a>'))?.[0];
+    for (const value of [date, banner, ...skills]) assert.ok(html.includes(value), value);
+    assert.ok(html.includes('youtube.com/watch?v=-VuvS4nX5qs'));
+    assert.doesNotMatch(html, /leader=|reported, unverified|No individual release date/);
+    const images = [...html.matchAll(/class="preview-skill-icon" src="([^"]+)"/g)];
+    assert.equal(images.length, 3);
+    for (const [, url] of images) {
+      const file = fs.readFileSync(url.replace(/^\//, ''));
+      assert.equal(file.subarray(8, 12).toString(), 'WEBP');
+      assert.ok(file.length > 1000 && file.length < 50000);
+    }
+    const card = index.match(new RegExp('<a class="operator-tile upcoming-tile" href="/endfield/operators/' + row.slug + '/"[\\s\\S]*?</a>'))?.[0];
     assert.ok(card);
-    assert.ok(card.includes('tile-class-chip"><img src="/endfield/assets/ui/classes/' + className + '.webp"'));
-    assert.ok(card.includes('tile-element-chip element-' + element + '"><img src="/endfield/assets/ui/elements/' + element + '.webp"'));
-    assert.ok(card.includes('Class/element unconfirmed · Release date TBA'));
-    assert.ok(card.includes('data-class="unannounced" data-element="unannounced"'));
-    assert.doesNotMatch(card, />Gameplay preview<\/span>/);
+    assert.ok(card.includes('tile-class-chip"><img src="/endfield/assets/ui/classes/' + klass.toLowerCase() + '.webp"'));
+    assert.ok(card.includes('tile-element-chip element-' + element.toLowerCase() + '"><img src="/endfield/assets/ui/elements/' + element.toLowerCase() + '.webp"'));
+    assert.ok(card.includes('data-class="' + klass.toLowerCase() + '" data-element="' + element.toLowerCase() + '" data-rarity="6"'));
+    assert.ok(card.includes(row.id));
+    assert.match(card, /Upcoming · Preview/);
   }
+  assert.match(index, /value="6">6 stars<\/option>/);
   assert.match(index, /\.upcoming-tile \.tile-chips\{flex-wrap:wrap\}/);
 });
