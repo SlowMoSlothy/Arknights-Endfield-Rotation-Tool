@@ -24,6 +24,72 @@ test('imported portraits use validated WebP copies and stable source routes; upl
     assert.equal(portrait({...imported,combat_details:{catalog_import:{portrait_url:'https://untrusted.example/asset.png'}}}),'/favicon-flat.png');
 });
 
+const importedEnemy = (sourceId, name = 'Bonekrusher Ballista', id = enemy.id) => ({
+    ...enemy, name, id,
+    combat_details: { catalog_import: {
+        source_id: sourceId,
+        portrait_url: `https://endfield-assets.fffdan.com/vfs/Bundle/file/assets/beyond/dynamicassets/gameplay/ui/sprites/monstericonbig/${sourceId}.png`
+    } }
+});
+
+test('temporary imported-avatar outages use the matching verified image and keep later rows fresh', async () => {
+    const ballista = importedEnemy('eny_0048_hvybow');
+    const next = importedEnemy('eny_0021_agmelee', 'Next Enemy', '10000000-0000-4000-8000-000000000002');
+    const snapshot = fs.readFileSync(new URL('../tools/data/enemy-source-images/eny_0048_hvybow.webp', import.meta.url));
+    const fresh = Buffer.from('RIFF\x04\x00\x00\x00WEBP');
+    for (const status of [502, 503, 504]) {
+        const requested = [];
+        const images = await fetchAvatarImages([ballista, next], async url => {
+            requested.push(url);
+            return requested.length === 1 ? new Response('unavailable', { status }) : new Response(fresh);
+        });
+        assert.deepEqual(requested, [ballista, next].map(row => row.combat_details.catalog_import.portrait_url));
+        assert.deepEqual(images.get(ballista.id), snapshot);
+        assert.deepEqual(images.get(next.id), fresh);
+        const root = fs.mkdtempSync(path.join(os.tmpdir(), 'enemy-fallback-'));
+        const options = {outputDir:path.join(root,'enemies'),sitemapPath:path.join(root,'sitemap.xml'),avatarImages:images};
+        try {
+            writeEnemyOutput([ballista,next],options);
+            assert.deepEqual(fs.readFileSync(path.join(options.outputDir,'bonekrusher-ballista','avatar.webp')),snapshot);
+            assert.deepEqual(fs.readFileSync(path.join(options.outputDir,'next-enemy','avatar.webp')),fresh);
+            assert.match(fs.readFileSync(options.sitemapPath,'utf8'), /bonekrusher-ballista\/avatar.webp/);
+        } finally { fs.rmSync(root,{recursive:true,force:true}); }
+    }
+});
+
+test('temporary outage never accepts a missing or corrupted imported snapshot', async t => {
+    const outage = async () => new Response('unavailable', {status:503});
+    await assert.rejects(fetchAvatarImages([importedEnemy('eny_missing_regression_fixture')],outage), /ENOENT/);
+    const originalRead = fs.readFileSync;
+    t.mock.method(fs,'readFileSync',(file,...args) => {
+        if (String(file).endsWith('/enemy-source-images/eny_0048_hvybow.webp')) return Buffer.from('corrupted');
+        return originalRead(file,...args);
+    });
+    await assert.rejects(fetchAvatarImages([importedEnemy('eny_0048_hvybow')],outage), /Invalid fallback image checksum/);
+});
+
+test('permanent HTTP failures and custom uploads remain strict', async () => {
+    const imported = importedEnemy('eny_0048_hvybow');
+    const custom = {...imported, avatar_url:`https://ftssllxdkqvmlxhfeqmy.supabase.co/storage/v1/object/public/enemy-avatars/${enemy.id}/${'a'.repeat(64)}.png`};
+    for (const status of [404, 500]) {
+        await assert.rejects(fetchAvatarImages([imported],async () => new Response('error',{status})), /Avatar download failed/);
+    }
+    for (const status of [403, 502, 503, 504]) {
+        await assert.rejects(fetchAvatarImages([custom],async () => new Response('error',{status})), /Avatar download failed/);
+    }
+});
+
+test('existing runner-wide imported 403 fallback remains unchanged', async () => {
+    const first = importedEnemy('eny_0048_hvybow');
+    const next = importedEnemy('eny_0021_agmelee','Next Enemy','10000000-0000-4000-8000-000000000002');
+    let calls = 0;
+    const images = await fetchAvatarImages([first,next],async () => {calls++;return new Response('denied',{status:403});});
+    assert.equal(calls,1);
+    for (const row of [first,next]) {
+        assert.deepEqual(images.get(row.id),fs.readFileSync(new URL(`../tools/data/enemy-source-images/${row.combat_details.catalog_import.source_id}.webp`,import.meta.url)));
+    }
+});
+
 test('uploaded avatars appear on cards, profiles and share metadata with a safe fallback', () => {
     const url = `https://ftssllxdkqvmlxhfeqmy.supabase.co/storage/v1/object/public/enemy-avatars/${enemy.id}/${'a'.repeat(64)}.png`;
     const custom = { ...enemy, avatar_url: url };

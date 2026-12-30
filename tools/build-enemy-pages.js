@@ -73,6 +73,14 @@ export async function fetchAvatarImages(rows, fetcher = fetch) {
             console.log('Source image API denied this runner; using checksum-verified snapshot images.');
             images.set(row.id, fallback(row)); continue;
         }
+        // A temporary upstream outage is local to this imported portrait, unlike
+        // a runner-wide 403. Only use the matching checksum-verified snapshot.
+        if ([502, 503, 504].includes(response.status) && !hasUploadedAvatar(row)) {
+            const bytes = fallback(row); // Missing or corrupt snapshots still fail the build.
+            console.warn(`Avatar source temporarily unavailable for ${row.name} (${response.status}); using checksum-verified snapshot image.`);
+            images.set(row.id, bytes);
+            continue;
+        }
         if (!response.ok) throw new Error(`Avatar download failed for ${row.name}: ${response.status}`);
         const chunks = []; let length = 0;
         for await (const chunk of response.body) {
