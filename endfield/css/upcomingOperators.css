@@ -12,6 +12,7 @@
 .upcoming-tile h2{overflow-wrap:anywhere}
 .preview-tile-note{margin:9px 0 0;color:var(--muted);font-size:.63rem;line-height:1.5}
 .upcoming-page h1{margin-top:14px;white-space:normal;font-size:clamp(2.1rem,4vw,3.7rem);line-height:1.05;letter-spacing:-.05em;overflow-wrap:anywhere}
+.upcoming-page #overview,.upcoming-page #details,.upcoming-page #source{scroll-margin-top:72px}
 .preview-facts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:0}
 .preview-facts>div{min-width:0;padding:10px;border:1px solid var(--border);border-radius:7px;background:#7e807c14}
 .preview-facts dt{color:var(--silver);font-size:.63rem;font-weight:850;text-transform:uppercase}
