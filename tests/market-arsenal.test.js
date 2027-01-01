@@ -1,5 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { createMarketApi, validateArsenalRotations } from '../endfield/js/data/marketData.js';
 import { arsenalSectionMarkup, dailyOfferEnd, formatCountdown, weeklyRotations, mountArsenal } from '../endfield/js/ui/marketArsenal.js';
 
@@ -22,6 +27,44 @@ const later = {
 const at = '2026-11-17T10:52:05.332Z';
 const weekly = { period:'weekly', observed_at:at, source_id:'a'.repeat(64), offers:[prior, later, active, next] };
 const daily = { period:'daily', observed_at:at, source_id:'b'.repeat(64), offers:[{ offer_id:'one', name:'Long Road', price:20 }] };
+
+test('Arsenal snapshot refresh accepts repeated data and rejects a missing insertion target', (t) => {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'arsenal-snapshot-test-'));
+  t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
+  const page = path.join(directory, 'endfield', 'arsenal', 'index.html');
+  fs.mkdirSync(path.dirname(page), { recursive: true });
+  const config = '<script id="arsenal-config" type="application/json">' + JSON.stringify({
+    url: 'https://fixture.supabase.co', key: 'sb_publishable_fixture',
+  }) + '</script>';
+  fs.writeFileSync(page, config + '<div id="arsenal-content" class="arsenal-sections"></div>');
+
+  const script = fileURLToPath(new URL('../scripts/build-arsenal-snapshot.mjs', import.meta.url));
+  const preload = 'data:text/javascript,' + encodeURIComponent(`
+    Date.now = () => ${Date.parse(at)};
+    globalThis.fetch = async () => Response.json(${JSON.stringify([daily, weekly])});
+  `);
+  const refresh = () => spawnSync(process.execPath, ['--import', preload, script], {
+    cwd: directory,
+    encoding: 'utf8',
+  });
+
+  const first = refresh();
+  assert.equal(first.status, 0, first.stderr);
+  const snapshot = fs.readFileSync(page, 'utf8');
+  assert.match(snapshot, /id="arsenal-static-snapshot"/);
+  assert.match(snapshot, /Long Road/);
+
+  const repeated = refresh();
+  assert.equal(repeated.status, 0, repeated.stderr);
+  assert.equal(fs.readFileSync(page, 'utf8'), snapshot);
+
+  const missingTarget = config + '<main>Missing snapshot target</main>';
+  fs.writeFileSync(page, missingTarget);
+  const failed = refresh();
+  assert.notEqual(failed.status, 0);
+  assert.match(failed.stderr, /Could not insert snapshot/);
+  assert.equal(fs.readFileSync(page, 'utf8'), missingTarget);
+});
 
 test('reads Arsenal Exchange through the public market API', async ()=>{
   const api = createMarketApi({ url:'https://fixture.supabase.co', key:'sb_publishable_fixture' },async(url,options)=>{
