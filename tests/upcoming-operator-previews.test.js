@@ -75,6 +75,9 @@ test('the atomic generator includes previews in search and sitemap while keeping
     assert.match(index, /11 Operators/);
     for (const row of upcomingOperatorPreviews) {
       assert.ok(fs.existsSync(path.join(outputDir, row.slug, 'index.html')));
+      const profile = fs.readFileSync(path.join(outputDir, row.slug, 'index.html'), 'utf8');
+      assert.equal((profile.match(/<link[^>]+href="\/endfield\/css\/mobileLandingNav\.css\?v=4"/g) || []).length, 1);
+      assert.equal((profile.match(/<script[^>]+src="\/endfield\/js\/ui\/mobileLandingNav\.js\?v=4"[^>]* defer/g) || []).length, 1);
       assert.ok(fs.readFileSync(sitemapPath, 'utf8').includes(`/operators/${row.slug}/`));
     }
     assert.match(fs.readFileSync(path.join(outputDir, real.slug, 'index.html'), 'utf8'), /leader=test-operator/);

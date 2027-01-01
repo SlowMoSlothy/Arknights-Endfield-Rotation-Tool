@@ -1818,7 +1818,7 @@ export function writeGeneratedOutput({
       fs.writeFileSync(
         path.join(folder, "index.html"),
         isUpcomingPreview(operator)
-          ? createUpcomingOperatorPage(operator, { styles: baseStyles(), header: siteHeader({ showOperatorLink: true }) })
+          ? withMobileLandingNav(createUpcomingOperatorPage(operator, { styles: baseStyles(), header: siteHeader({ showOperatorLink: true }) }))
           : createOperatorPage(operator, operators, skillsByOperator, basicAttackFormsByOperator),
         "utf8"
       );
