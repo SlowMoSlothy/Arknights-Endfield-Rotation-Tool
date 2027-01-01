@@ -23,3 +23,11 @@ Validation: source card/crop inventory, unknown-data rendering, released-profile
 ## Version 2.0 early gameplay (December 22, 2026)
 
 KyoStinV's [work-in-progress preview](https://www.youtube.com/watch?v=9ljXw-42OzA) identifies Namtch at 6:13 and Warfarin at 7:15 in the creator's chapter list. Each existing profile now links its chapter and separately attributes community interpretations, including reported class, element and weapon; these are not verified final data. Skill names, rarity, rank values, costs, trigger logic and BATK timing are not promoted to confirmed fields. Keep these notes display-only and revisit them against the final game data. Other preview entries, engagement IDs and URLs are unchanged.
+
+## Official name confirmation, December 29, 2026
+
+Namtch is officially named in the [GRYPHLINE Version 2.0 press release](https://www.gamespress.com/en-US/Arknights-Endfield-Version-20-Takes-Players-Aboard-the-Iconic-Rhodes-I), published December 29, 2026, and the [official English operator catalog](https://endfield.gryphline.com/en-us/operator). The [GRYPH FRONTIER announcement](https://prtimes.jp/main/html/rd/p/000000051.000126152.html), published the same day, includes her named profile and recruitment artwork as ナンチー. This confirms the golden-haired operator with a yellow hat from SIGNAL PRELINK card 2, formerly displayed as Operator 1.
+
+Checked January 1, 2027. The existing Namtch profile uses `/endfield/operators/signal-prelink-02/`, engagement identity `preview:signal-prelink-02`, and its original teaser portrait. The catalog, profile, search and SEO already use Namtch. The December 29 official skill previews supersede the earlier community interpretations above.
+
+The seven remaining placeholders are Operator 2 through Operator 8. Their names and the identity of the figure behind M3 still need an official name with an unambiguous portrait match.
