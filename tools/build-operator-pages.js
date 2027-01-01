@@ -1,5 +1,6 @@
 import { siteFooter } from './site-footer.js';
 import { profileEngagementMarkup, profileEngagementSummaryMarkup } from './profile-engagement-markup.js';
+import { classIconPath, elementIconPath, iconMarkup, info, stars } from './operator-profile-markup.js';
 import '../endfield/js/data/operatorPortraits.js';
 export { profileEngagementMarkup, profileEngagementSummaryMarkup } from './profile-engagement-markup.js';
 import { withMobileLandingNav } from './mobile-landing-nav.js';
@@ -149,36 +150,6 @@ export function filterVisibleOperators(operators) {
     : [];
 }
 
-function classIconPath(operatorClass) {
-  const key = normalizeKey(operatorClass);
-  const fileMap = {
-    caster: "caster.webp",
-    defender: "defender.webp",
-    guard: "guard.webp",
-    striker: "striker.webp",
-    supporter: "supporter.webp",
-    vanguard: "vanguard.webp"
-  };
-  return fileMap[key] ? `${BASE_PATH}/assets/ui/classes/${fileMap[key]}` : "";
-}
-
-function elementIconPath(elementType) {
-  const key = normalizeKey(elementType);
-  const fileMap = {
-    cryo: "cryo.webp",
-    electric: "electric.webp",
-    heat: "heat.webp",
-    nature: "nature.webp",
-    physical: "physical.webp"
-  };
-  return fileMap[key] ? `${BASE_PATH}/assets/ui/elements/${fileMap[key]}` : "";
-}
-
-function iconMarkup(src, alt, fallback = "◆") {
-  if (!src) return `<span class="info-icon text-icon">${escapeHtml(fallback)}</span>`;
-  return `<img class="info-icon asset-icon" src="${escapeHtml(src)}" alt="${escapeHtml(alt)}" width="34" height="34">`;
-}
-
 function escapeXml(input) {
   return escapeHtml(input);
 }
@@ -209,16 +180,8 @@ function skillFillMode(skill) {
   return type === "ultimate" || shortType === "ult" ? "full" : "half";
 }
 
-function stars(count) {
-  return "★".repeat(Number(count) || 0);
-}
-
 function stat(labelText, valueText, icon = "◆") {
   return `<div class="stat"><span class="stat-icon">${escapeHtml(icon)}</span><span class="stat-label">${escapeHtml(labelText)}</span><strong>${escapeHtml(numberValue(valueText))}</strong></div>`;
-}
-
-function info(labelText, valueText, iconHtml, extraClass = "") {
-  return `<div class="info-card ${extraClass}">${iconHtml}<span class="info-label">${escapeHtml(labelText)}</span><strong>${escapeHtml(valueText)}</strong></div>`;
 }
 
 function pageUrlFor(operator) {

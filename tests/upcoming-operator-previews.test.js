@@ -43,7 +43,7 @@ test('preview pages show unknown fields and sources without made-up stars or a p
     const html = createUpcomingOperatorPage(row, { styles: baseStyles(), header: siteHeader() });
     assert.match(html, /Upcoming · Preview/);
     if (!row.raw_data.announced) assert.match(html, /<dd>Not announced<\/dd>/);
-    else assert.match(html, /<dd>6★<\/dd>/);
+    else assert.match(html, /<div class="stars" aria-label="6 star operator">★★★★★★<\/div>/);
     assert.match(html, /5-m2XEedNlU/);
     assert.ok(html.includes(`data-content-id="${row.id}"`));
     assert.match(html, /data-profile-reaction="like"/);
@@ -116,6 +116,13 @@ test('official 2.0 skill previews retain upcoming identities and match classific
     assert.equal(row.element_type, element);
     assert.equal(row.weapon_type, weapon);
     assert.equal(row.raw_data.dataStatus, 'teaser_preview');
+    assert.ok(html.includes('src="/endfield/assets/ui/classes/' + klass.toLowerCase() + '.webp"'));
+    assert.ok(html.includes('src="/endfield/assets/ui/elements/' + element.toLowerCase() + '.webp"'));
+    assert.match(html, /<span class="info-icon text-icon">⚔<\/span>/);
+    assert.match(html, /<span class="info-icon text-icon">✣<\/span>/);
+    assert.match(html, /<span class="info-icon text-icon">✦<\/span>/);
+    assert.match(html, /class="info-label">Main Attribute<\/span><strong>Not announced<\/strong>/);
+    assert.match(html, /class="info-label">Secondary Attribute<\/span><strong>Not announced<\/strong>/);
     assert.match(html, /Official Version 2.0 skill preview/);
     assert.match(html, /no values are used in simulations/);
     for (const value of [date, banner, ...skills]) assert.ok(html.includes(value), value);
